@@ -1,0 +1,73 @@
+package com.bangmujer.revapk
+
+import com.bangmujer.revapk.engine.ApkEngine
+import io.flutter.embedding.android.FlutterActivity
+import io.flutter.embedding.engine.FlutterEngine
+import io.flutter.plugin.common.MethodChannel
+import java.io.File
+
+/**
+ * RevAPK native entry point (v0.1.0).
+ *
+ * Thin activity only: it registers the `revapk/engine` MethodChannel and
+ * delegates every call to [ApkEngine]. All real work lives in
+ * `engine/` (ApkEngine, ZipUtils, ManifestParser) — one file per
+ * responsibility, ~300 lines max each.
+ *
+ * Honest limits: this is ZIP-level work. Full apktool / baksmali /
+ * smali patching and apksig signing are NOT here yet (v0.2.0).
+ */
+class MainActivity : FlutterActivity() {
+    private val channelName = "revapk/engine"
+
+    override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
+        super.configureFlutterEngine(flutterEngine)
+        val engine = ApkEngine(applicationContext)
+        MethodChannel(
+            flutterEngine.dartExecutor.binaryMessenger,
+            channelName,
+        ).setMethodCallHandler { call, result ->
+            try {
+                when (call.method) {
+                    "listZipEntries" -> {
+                        val path = call.argument<String>("path")
+                            ?: return@setMethodCallHandler result.error(
+                                "NO_PATH", "path is required", null,
+                            )
+                        result.success(engine.listZipEntries(File(path)))
+                    }
+                    "getApkInfo" -> {
+                        val path = call.argument<String>("path")
+                            ?: return@setMethodCallHandler result.error(
+                                "NO_PATH", "path is required", null,
+                            )
+                        result.success(engine.getApkInfo(File(path)))
+                    }
+                    "unzipToCache" -> {
+                        val path = call.argument<String>("path")
+                            ?: return@setMethodCallHandler result.error(
+                                "NO_PATH", "path is required", null,
+                            )
+                        result.success(engine.unzipToCache(File(path)))
+                    }
+                    "rezipApk" -> {
+                        val sourceDir = call.argument<String>("sourceDir")
+                            ?: return@setMethodCallHandler result.error(
+                                "NO_DIR", "sourceDir is required", null,
+                            )
+                        val outputPath = call.argument<String>("outputPath")
+                            ?: return@setMethodCallHandler result.error(
+                                "NO_OUTPUT", "outputPath is required", null,
+                            )
+                        result.success(
+                            engine.rezipApk(File(sourceDir), File(outputPath)),
+                        )
+                    }
+                    else -> result.notImplemented()
+                }
+            } catch (e: Exception) {
+                result.error("ENGINE_ERROR", e.message, null)
+            }
+        }
+    }
+}
