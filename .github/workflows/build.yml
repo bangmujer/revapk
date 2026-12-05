@@ -45,15 +45,26 @@ jobs:
           channel: stable
       - run: flutter pub get
       - run: flutter analyze --no-fatal-infos
-      - run: flutter build ipa --no-codesign
-      - run: |
-          mkdir -p build/ipa
-          cp build/ios/ipa/*.ipa build/ipa/ 2>/dev/null || true
+      # NOTE (run #53, 2026-12-05): `flutter build ipa --no-codesign` does NOT
+      # create a .ipa at all — it ends with "Codesigning disabled with
+      # --no-codesign, skipping IPA" and only leaves Runner.app behind.
+      # So build the .app and package the unsigned .ipa by hand (Payload
+      # folder + zip), the standard sideloadable unsigned-IPA layout.
+      # The `ls` at the end fails loudly if no .ipa was produced — never
+      # silently ship an empty artifact again.
+      - name: Build unsigned IPA
+        run: |
+          flutter build ios --release --no-codesign
+          mkdir -p build/ipa Payload
+          cp -r build/ios/iphoneos/Runner.app Payload/
+          zip -r build/ipa/Runner.ipa Payload
+          rm -rf Payload
+          ls -lh build/ipa/
       - uses: actions/upload-artifact@v4
         with:
           name: ipa
           path: build/ipa/*.ipa
-          if-no-files-found: warn
+          if-no-files-found: error
 
   publish:
     name: Publish release
@@ -65,11 +76,15 @@ jobs:
         with:
           name: apk
           path: dist
+      # NOTE (run #53, 2026-12-05): `continue-on-error` MUST be a step-level
+      # key (same indent as `uses:`), NOT inside `with:` — inside `with:` it
+      # is passed to the action as an unknown input, the step fails, and the
+      # whole publish job dies when the ipa artifact is absent.
       - uses: actions/download-artifact@v4
+        continue-on-error: true
         with:
           name: ipa
           path: dist
-          continue-on-error: true
       - name: Read version
         id: version
         run: |
