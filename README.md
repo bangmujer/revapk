@@ -1,12 +1,97 @@
 <p align="center"><img src="assets/logo.png" width="128" alt="RevAPK logo"></p>
 
+> Unreleased preview update: desktop manifest label/simple application-ID variants,
+> fallback-checked locale/density/ABI slimming, bounded bidirectional static
+> XREF/DOT, signed APK-set export and disposable-emulator install helper;
+> mobile APKS/APKM/XAPK inventory and bounded local export. See
+> [implementation status](IMPLEMENTATION_STATUS.md) for limits and test gates.
+
 # RevAPK
 
 **RevAPK — APK decompile / recompile toolkit.**
 
 Pick an APK, inspect its structure, stage patch scripts (ad removal, tracker removal), and rebuild it. Android-first, on-device. iPhone is supported through an optional VPS mode.
 
-## What v0.1.0 actually does
+## Audit roadmap preview (development branch)
+
+The release version remains v0.1.0. This development slice adds **Audit APK &
+Protection Map** under **Proyek**, on Android and iOS (local static analysis).
+It does not complete all planned milestones.
+
+- Bounded, CRC-checked ZIP reads; compiled AXML manifest metadata (package,
+  permission, min/target/max SDK, components, libraries and configuration).
+- Static compatibility checks against a selected Android API and native ABI.
+- ZIP metadata diff, framework/native library/JS inventory, DEX header counts.
+- Six-layer Protection Map with static indicators, evidence and explicit
+  unverified status; no security-control bypass or live instrumentation.
+- Configuration-risk heuristic, local text decoder, imported logcat diagnostics
+  and first-minute event-count comparison (no live collection or AI).
+- SHA-256-verified original backup and restore to a new file, export HTML/JSON.
+- Local PC/Termux CLI and offline HTML dashboard; no network required.
+
+Run the companion after `flutter pub get`:
+
+```sh
+dart run tool/revapk.dart scan sample.apk
+dart run tool/revapk.dart diff original.apk updated.apk
+dart run tool/revapk.dart dashboard report.html original.apk updated.apk
+```
+
+### Extended preview (PR development)
+- Desktop apktool/jadx decode, apktool rebuild + zipalign + apksigner with a
+  user-owned local keystore; explicit signature verification, no auto-install.
+  See [companion setup](companion/README.md).
+- Authenticated Node VPS worker with a bounded static audit queue and
+  optional explicit AI explanation from redacted aggregates. Needs your own
+  deployment; see [worker setup](server/README.md).
+- Additional DEX class/method-ID and ELF headers, redacted credential
+  indicator counts, PDF reports, local backup library, extra decoder
+  formats and protobuf wire inspection.
+
+See [IMPLEMENTATION_STATUS.md](IMPLEMENTATION_STATUS.md) for the actual
+coverage and dependencies across v0.2.0–v2.2.0. The main roadmap below remains
+as approved historical scope, not a release claim.
+
+### Native developer workspace, OCR and encrypted snapshots
+
+- Android-only developer DEX workspace for a selected debuggable APK:
+  manual Smali edit, DEX assembly, new unsigned APK, optional PKCS#12 signing
+  and verification. Existing binary resources/manifest are preserved.
+- Device-native local Latin OCR on Android (bundled ML Kit) and iOS Vision.
+- Encrypted desktop project ZIP snapshots to optional private worker, and
+  interactive JDB launcher for a selected debuggable emulator process.
+- Actual JVM Smali tests and a separate emulator acceptance workflow.
+
+### Mobile editing, signing and private review preview
+
+- Mobile manual decoded Smali/XML editor with manifest SDK form, find/replace,
+  diff preview and new local variants (not a DEX/AXML compiler).
+- Local v4 signing/idsig verification, selected media extraction and desktop
+  Tesseract OCR for owned PNG files.
+- Private HTTPS worker review notes by APK hash, separate shared team token,
+  optional process/JDWP observation on disposable test emulators.
+- Worker deployment templates under [server/deploy](server/deploy).
+
+### Source editing and deeper analysis preview
+
+- Desktop manual decoded Smali/UI XML/PNG edits with hash-checked variants,
+  diff preview and offline project ZIP import/export.
+- Static per-method Smali CFG (JSON/DOT), ELF symbols/dependencies and optional
+  local Ghidra report adapter; real Ghidra integration not yet verified.
+- Mobile bounded text/JS/PNG preview and local crash triage.
+- Opt-in aggregate AI audit topics on the private worker, cached per topic.
+
+### Toolkit and validation preview
+
+New source on the preview branch: local desktop SDK variants and editor GUI,
+decoded project hash diff, Smali direct invocation and branch-reference map,
+AAB universal APK conversion with local tools, and disposable-emulator smoke
+test orchestration. The Flutter app adds batch audit, searchable APK inventory,
+a per-hash manual validation checklist, CSV/TXT decoder export, and explicit export
+of Android launchable debug APKs with separate base/split copies. See [companion instructions](companion/README.md)
+and [implementation status](IMPLEMENTATION_STATUS.md) for exact limits.
+
+## What v0.1.0 actually does (released baseline)
 
 - Pick an `.apk` file and show real info: file name, size, SHA-256, package name, version name/code (via Android `PackageManager`).
 - List the APK's ZIP structure (entries, folders, sizes) — natively in Kotlin on Android, with a pure-Dart fallback elsewhere.

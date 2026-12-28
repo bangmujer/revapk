@@ -4,10 +4,10 @@ library;
 
 import 'dart:io';
 
-import 'package:archive/archive.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 
+import '../audit/apk_archive.dart';
 import '../models/apk_info.dart';
 import '../utils/constants.dart';
 import '../utils/format_utils.dart';
@@ -34,42 +34,19 @@ class ApkEngine {
   /// Delegates to [HashUtils.sha256OfFile].
   static Future<String> sha256Of(File file) => HashUtils.sha256OfFile(file);
 
-  /// List ZIP entries of [apkPath].
-  ///
-  /// Tries the native engine first on Android (fast, no full read into
-  /// memory); falls back to the pure-Dart `archive` reader.
-  static Future<List<ApkEntry>> listZipEntries(String apkPath) async {
-    if (hasNativeEngine) {
-      try {
-        final result = await _channel.invokeMethod<List<dynamic>>(
-          'listZipEntries',
-          {'path': apkPath},
-        );
-        if (result != null) {
-          return result.map((e) {
-            final m = Map<String, dynamic>.from(e as Map);
-            return ApkEntry(
-              name: m['name'] as String? ?? '',
-              size: m['size'] as int? ?? 0,
-              isDirectory: m['isDirectory'] as bool? ?? false,
-            );
-          }).toList();
-        }
-      } on PlatformException {
-        // Fall through to the Dart reader below.
-      }
+  /// List ZIP entries through the bounded index, off the UI isolate.
+  static Future<List<ApkEntry>> listZipEntries(String apkPath) =>
+      compute(_listEntries, apkPath);
+
+  static List<ApkEntry> _listEntries(String apkPath) {
+    final zip = ApkArchive.open(apkPath);
+    try {
+      return zip.entries.map((entry) => ApkEntry(
+        name: entry.name, size: entry.size, isDirectory: entry.isDirectory,
+      )).toList();
+    } finally {
+      zip.close();
     }
-    final bytes = await File(apkPath).readAsBytes();
-    final archive = ZipDecoder().decodeBytes(bytes);
-    return archive.files
-        .map(
-          (f) => ApkEntry(
-            name: f.name,
-            size: f.size,
-            isDirectory: f.isDirectory,
-          ),
-        )
-        .toList();
   }
 
   /// Package / version info for an APK.
@@ -102,8 +79,6 @@ class ApkEngine {
         // Keep file-based facts only.
       }
     }
-
-    packageName ??= ApkInfo.guessPackageFromName(fileName);
 
     return ApkInfo(
       path: apkPath,
@@ -144,6 +119,22 @@ class ApkEngine {
     } on PlatformException {
       return null;
     }
+  }
+
+  /// Discover visible Android developer debug apps only.
+  static Future<List<Map<String, String>>> listDebugApps() async {
+    if (!hasNativeEngine) return [];
+    final rows = await _channel.invokeListMethod<dynamic>('listDebugApps') ?? [];
+    return rows.map((row) => Map<String, String>.from(row as Map)).toList();
+  }
+
+  /// Export a new local copy of the selected debug package, including splits.
+  static Future<List<Map<String, String>>> exportDebugApp(String package) async {
+    if (!hasNativeEngine) throw UnsupportedError('Android only');
+    final rows = await _channel.invokeListMethod<dynamic>(
+      'exportDebugApp', {'package': package},
+    ) ?? [];
+    return rows.map((row) => Map<String, String>.from(row as Map)).toList();
   }
 
   /// Human-readable size, e.g. 31.01 MB. Delegates to [FormatUtils].

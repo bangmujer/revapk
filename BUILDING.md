@@ -74,6 +74,31 @@ test/
   features/patch_registry_test.dart  Registry + roadmap counts.
 ```
 
+## Audit preview additions
+
+- `lib/src/core/audit/`: bounded ZIP reader, compiled-manifest reader,
+  shared static scanner, backup/report files, offline log diagnostics and
+  roadmap status.
+- `lib/src/features/audit/`: audit, compatibility, Protection Map, report
+  actions, decoder and pasted-log comparison UI.
+- `tool/revapk.dart`: local CLI `scan`, `diff`, `dashboard`.
+- `test/core/apk_audit_test.dart`: synthetic ZIP/AXML/DEX fixtures, static
+  detection, comparison, path rejection and log timeline.
+- PR checks run Flutter analysis and tests before builds. The release job
+  is restricted to main and never publishes from PRs.
+
+## Extended preview
+
+- `companion/`: Node local desktop decode/rebuild/sign/verify toolchain.
+  Configure trusted external executables as documented there.
+- `server/`: Node loopback VPS audit worker with authenticated bounded
+  queue and opt-in AI aggregate explanation. Requires operator deployment.
+- `lib/src/core/vps/`: HTTPS, session-only upload/poll/delete client.
+- `lib/src/core/audit/{dex_structure,extended_audit,pdf_report}.dart`:
+  bounded extra static parsers and PDF summary.
+- `node --test companion/test/*.test.mjs`: synthetic toolchain, queue and
+  privacy contract tests. The APK build also runs a real signature check.
+
 ## Rules
 
 - **One responsibility per file, ~300 lines max.** If a file grows past

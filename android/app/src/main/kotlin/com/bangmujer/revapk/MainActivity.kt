@@ -1,9 +1,13 @@
 package com.bangmujer.revapk
 
 import com.bangmujer.revapk.engine.ApkEngine
+import com.bangmujer.revapk.engine.InstalledExports
+import com.bangmujer.revapk.engine.DeveloperWorkspace
+import com.bangmujer.revapk.engine.LocalOcr
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
+import io.flutter.plugin.common.StandardMethodCodec
 import java.io.File
 
 /**
@@ -14,8 +18,7 @@ import java.io.File
  * `engine/` (ApkEngine, ZipUtils, ManifestParser) — one file per
  * responsibility, ~300 lines max each.
  *
- * Honest limits: this is ZIP-level work. Full apktool / baksmali /
- * smali patching and apksig signing are NOT here yet (v0.2.0).
+ * The developer workspace is separate from the legacy ZIP-only rebuild route.
  */
 class MainActivity : FlutterActivity() {
     private val channelName = "revapk/engine"
@@ -23,12 +26,37 @@ class MainActivity : FlutterActivity() {
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
         val engine = ApkEngine(applicationContext)
+        val workspace=DeveloperWorkspace(applicationContext)
+        val messenger=flutterEngine.dartExecutor.binaryMessenger
+        MethodChannel(messenger,"revapk/ocr",StandardMethodCodec.INSTANCE,messenger.makeBackgroundTaskQueue())
+            .setMethodCallHandler { call,result ->
+                try {
+                    if(call.method=="recognize") LocalOcr.recognize(call.argument<ByteArray>("bytes") ?: error("Image required"),result)
+                    else result.notImplemented()
+                }catch(e:Exception){result.error("OCR_FAILED",e.message,null)}
+            }
         MethodChannel(
             flutterEngine.dartExecutor.binaryMessenger,
             channelName,
+            StandardMethodCodec.INSTANCE,
+            flutterEngine.dartExecutor.binaryMessenger.makeBackgroundTaskQueue(),
         ).setMethodCallHandler { call, result ->
             try {
+                fun arg(key:String):String=call.argument<String>(key) ?: error("$key is required")
                 when (call.method) {
+                    "developerPrepare" -> result.success(workspace.prepare(arg("path"),arg("sha256"),arg("dex")))
+                    "developerList" -> result.success(workspace.list())
+                    "developerResume" -> result.success(workspace.resume(arg("id"),arg("sha256")))
+                    "developerRead" -> result.success(workspace.read(arg("id"),arg("source")))
+                    "developerRebuild" -> result.success(workspace.rebuild(arg("id"),arg("source"),arg("sha256"),arg("text")))
+                    "developerSign" -> result.success(workspace.sign(arg("id"),arg("variant"),arg("keyPath"),arg("alias"),arg("password")))
+                    "developerRemove" -> result.success(workspace.remove(arg("id")))
+                    "listDebugApps" -> result.success(InstalledExports.list(applicationContext))
+                    "exportDebugApp" -> {
+                        val name = call.argument<String>("package")
+                            ?: return@setMethodCallHandler result.error("NO_PACKAGE", "package required", null)
+                        result.success(InstalledExports.export(applicationContext, name))
+                    }
                     "listZipEntries" -> {
                         val path = call.argument<String>("path")
                             ?: return@setMethodCallHandler result.error(

@@ -14,6 +14,7 @@ import 'package:revapk/src/core/models/patch_script.dart';
 import 'package:revapk/src/core/models/project_record.dart';
 import 'package:revapk/src/core/utils/constants.dart';
 import 'package:revapk/src/core/engine/apk_engine.dart';
+import 'package:revapk/src/core/audit/project_files.dart';
 import 'package:revapk/src/features/history/history_store.dart';
 import 'package:revapk/src/features/settings/settings_store.dart';
 import 'package:revapk/src/features/terminal/log_store.dart';
@@ -84,29 +85,33 @@ class AppState extends ChangeNotifier with LogStore {
 
   /// Pick an APK file and load its info + structure.
   Future<String?> pickApk() async {
-    final files = await FilePicker.pickFiles(
+    final file = await FilePicker.pickFile(
       type: FileType.custom,
       allowedExtensions: ['apk'],
     );
-    if (files.isEmpty) return null;
-    final path = files.single.path;
+    if (file == null) return null;
+    final path = file.path;
     if (path == null) return 'File yang dipilih tidak punya path.';
     await loadApk(path);
     return null;
   }
 
   Future<void> loadApk(String path) async {
+    if (analyzing || rebuilding) return;
     analyzing = true;
+    apkInfo = null;
     analyzeError = null;
     entries = [];
     extractedDir = null;
     outputPath = null;
     rebuildStatus = 'Belum ada rebuild.';
+    logs.clear();
     addLog('PROYEK', 'Memilih APK: $path');
     notifyListeners();
     try {
-      apkInfo = await ApkEngine.getApkInfo(path);
+      final selected = await ApkEngine.getApkInfo(path);
       entries = await ApkEngine.listZipEntries(path);
+      apkInfo = selected;
       final info = apkInfo;
       if (info != null) {
         addLog(
@@ -148,6 +153,7 @@ class AppState extends ChangeNotifier with LogStore {
   /// This proves the round-trip works. Full signing (apksig) is v0.2.0 —
   /// the output of v0.1.0 is an unsigned re-zipped APK and is labelled so.
   Future<void> rebuild() async {
+    if (analyzing || rebuilding) return;
     final info = apkInfo;
     if (info == null) {
       rebuildStatus = 'Pilih APK dulu di tab Proyek.';
@@ -157,14 +163,14 @@ class AppState extends ChangeNotifier with LogStore {
     }
     if (mode == ProcessMode.vps) {
       rebuildStatus =
-          'Mode VPS belum ada servernya di v0.1.0 (TODO: server Node + apktool di VPS). Ganti ke mode Android on-device.';
-      addLog('REBUILD', 'Mode VPS belum tersedia di v0.1.0', LogLevel.warn);
+          'Worker VPS hanya mendukung audit statis saat ini. Gunakan companion desktop untuk rebuild dan signing.';
+      addLog('REBUILD', 'Rebuild VPS belum tersedia', LogLevel.warn);
       notifyListeners();
       return;
     }
     if (!ApkEngine.hasNativeEngine) {
       rebuildStatus =
-          'Rebuild on-device hanya bisa di Android. Di iPhone pakai mode VPS (server belum tersedia di v0.1.0).';
+          'Rebuild ZIP on-device hanya bisa di Android. Di iPhone audit lokal/VPS tersedia; rebuild penuh memakai companion desktop.';
       addLog(
         'REBUILD',
         'Rebuild on-device hanya bisa di Android',
@@ -183,7 +189,9 @@ class AppState extends ChangeNotifier with LogStore {
     );
     notifyListeners();
     try {
-      final dir = await ApkEngine.unzipToCache(info.path);
+      final backup = await ProjectFiles.backup(info.path, info.sha256);
+      addLog('BACKUP', 'Hash backup terverifikasi', LogLevel.success);
+      final dir = await ApkEngine.unzipToCache(backup);
       if (dir == null) {
         rebuildStatus = 'Gagal mengekstrak APK (engine native tidak merespons).';
         addLog('REBUILD', 'Gagal mengekstrak APK', LogLevel.error);

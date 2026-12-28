@@ -45,7 +45,7 @@ class RebuildTab extends StatelessWidget {
                 SizedBox(
                   width: double.infinity,
                   child: ElevatedButton.icon(
-                    onPressed: state.rebuilding || info == null
+                    onPressed: state.rebuilding || state.analyzing || info == null
                         ? null
                         : () => state.rebuild(),
                     icon: const Icon(Icons.autorenew),

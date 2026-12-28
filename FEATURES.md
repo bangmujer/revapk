@@ -1,4 +1,43 @@
-# Features — RevAPK v0.1.0
+# Features — RevAPK
+
+> Unreleased preview update: desktop manifest label/simple application-ID variants,
+> fallback-checked locale/density/ABI slimming, bounded bidirectional static
+> XREF/DOT, signed APK-set export and disposable-emulator install helper;
+> mobile APKS/APKM/XAPK inventory and bounded local export. See
+> [implementation status](IMPLEMENTATION_STATUS.md) for limits and test gates.
+
+## Audit roadmap preview (unreleased)
+
+Open Proyek → Audit APK & Protection Map. Available in source: static manifest, SDK/ABI, framework, native/JS/DEX inventory, metadata diff, configuration indicators, six-layer Protection Map, backup/restore, local HTML/JSON report, text decoder, pasted log diagnostics and timeline comparison. CLI: `dart run tool/revapk.dart --help`. These are bounded read-only foundations, not full roadmap features. See IMPLEMENTATION_STATUS.md.
+
+Extended preview: local desktop apktool/jadx toolchain, rebuild using zipalign and user-owned apksigner keystore, signature verification, authenticated VPS audit queue, session-only client token, optional aggregate AI explanation, PDF export, backup library, DEX/ELF inventory, fully redacted credential indicators, Base32/HTML/quoted-printable/gzip/JWT and protobuf wire decoder.
+
+The toolkit preview additionally provides local SDK variants (desktop CLI/Tk),
+decoded project hash diff, bounded static Smali invoke/branch maps, AAB
+universal conversion via external bundletool, mock-tested emulator smoke
+orchestration, mobile batch audit, ZIP inventory search and manual per-hash
+validation notes. Real-tool/runtime integration remains an acceptance gate.
+
+Deeper analysis preview: manual decoded Smali/UI XML/PNG edits with hash checks
+and independent variants, static CFG JSON/DOT, offline portable ZIP projects,
+ELF symbol/dependency inspection, optional Ghidra adapter, bounded mobile
+JS/text/PNG preview, rule-based crash triage and five opt-in AI audit topics.
+Real Ghidra, GUI/device and deployed AI integration remain unverified.
+
+Mobile editor/signing/review preview: manual decoded Smali/XML and existing
+SDK field editing, hash-checked variant copies, optional desktop v4 signing,
+selected media exports, desktop Tesseract OCR, persistent private per-hash
+review notes and bounded test-emulator observation. Real VPS/device acceptance,
+full source synchronization and on-device binary decoding/rebuild remain pending.
+
+Native developer preview: Android selected DEX roundtrip using embedded
+Google Smali/baksmali, manual source edits with original-hash/class-set
+checks, unsigned repack and optional PKCS#12 signing, Android ML Kit/iOS
+Vision OCR, encrypted owner-only project snapshots and JDB launcher.
+Full binary resource compilation, multi-user live merging, and actual
+device/provider/VPS acceptance are separate gates.
+
+## Released v0.1.0 baseline
 
 Only features verified in the v0.1.0 source are listed here.
 

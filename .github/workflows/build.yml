@@ -3,16 +3,29 @@ name: Build
 on:
   push:
     branches: [main]
+  pull_request:
+    branches: [main]
   workflow_dispatch:
 
 concurrency:
-  group: revapk-build
+  group: revapk-build-${{ github.ref }}
   cancel-in-progress: true
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
+  companion-tests:
+    name: Desktop/VPS integration tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test companion/test/*.test.mjs
+      - run: python3 -m unittest discover -s companion/test -p 'test_*.py'
+
   build-apk:
     name: Build APK
     runs-on: ubuntu-latest
@@ -28,7 +41,39 @@ jobs:
           channel: stable
       - run: flutter pub get
       - run: flutter analyze --no-fatal-infos
+      - run: flutter test
       - run: flutter build apk --release
+      - name: Real JVM Smali roundtrip tests
+        run: cd android && ./gradlew :app:testDebugUnitTest
+      - name: Audit and verify actual APK
+        run: |
+          APK=build/app/outputs/flutter-apk/app-release.apk
+          dart run tool/revapk.dart scan "$APK" > build/revapk-audit.json
+          export REVAPK_APKSIGNER=$(find "$ANDROID_HOME/build-tools" -name apksigner -type f | sort -V | tail -n 1)
+          test -n "$REVAPK_APKSIGNER"
+          node companion/revapk.mjs verify "$APK"
+      - name: Verify actual APK v4 signing with disposable test key
+        run: |
+          APK=build/app/outputs/flutter-apk/app-release.apk
+          export REVAPK_APKSIGNER=$(find "$ANDROID_HOME/build-tools" -name apksigner -type f | sort -V | tail -n 1)
+          WORK=$(mktemp -d)
+          trap 'rm -rf "$WORK"' EXIT
+          export REVAPK_KS_PASS=$(openssl rand -hex 16)
+          keytool -genkeypair -keystore "$WORK/test.jks" -storepass:env REVAPK_KS_PASS -keypass:env REVAPK_KS_PASS -alias revapk-ci -dname "CN=RevAPK CI" -keyalg RSA -keysize 2048 -validity 1
+          node companion/revapk.mjs sign "$APK" "$WORK/signed.apk" "$WORK/test.jks" revapk-ci --v4
+          node companion/revapk.mjs verify "$WORK/signed.apk" --v4
+          test -s "$WORK/signed.apk.idsig"
+      - name: Verify actual signed APK set export
+        run: |
+          export REVAPK_AAPT=$(find "$ANDROID_HOME/build-tools" -name aapt -type f | sort -V | tail -n 1)
+          export REVAPK_APKSIGNER=$(find "$ANDROID_HOME/build-tools" -name apksigner -type f | sort -V | tail -n 1)
+          test -n "$REVAPK_AAPT" && test -n "$REVAPK_APKSIGNER"
+          WORK=$(mktemp -d)
+          trap 'rm -rf "$WORK"' EXIT
+          cp build/app/outputs/flutter-apk/app-release.apk "$WORK/base.apk"
+          (cd "$WORK" && zip -q owned.apks base.apk)
+          python3 companion/splits.py export "$WORK/owned.apks" "$WORK/exported"
+          cmp "$WORK/base.apk" "$WORK/exported/part-00.apk"
       - uses: actions/upload-artifact@v4
         with:
           name: apk
@@ -67,8 +112,11 @@ jobs:
           if-no-files-found: error
 
   publish:
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    permissions:
+      contents: write
     name: Publish release
-    needs: [build-apk, build-ipa]
+    needs: [companion-tests, build-apk, build-ipa]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

@@ -6,6 +6,16 @@ import 'package:flutter/material.dart';
 
 import 'package:revapk/src/core/state/app_state.dart';
 import 'package:revapk/src/core/engine/apk_engine.dart';
+import 'package:revapk/src/features/audit/audit_screen.dart';
+import 'package:revapk/src/features/audit/vps_screen.dart';
+import 'package:revapk/src/features/audit/library_screen.dart';
+import 'package:revapk/src/features/audit/batch_screen.dart';
+import 'package:revapk/src/features/audit/installed_screen.dart';
+import 'package:revapk/src/features/audit/source_edit_screen.dart';
+import 'package:revapk/src/features/audit/ocr_screen.dart';
+import 'package:revapk/src/core/audit/local_ocr.dart';
+import 'package:revapk/src/features/audit/developer_screen.dart';
+import 'package:revapk/src/features/audit/split_archive_screen.dart';
 
 /// Tab Proyek: pick an APK, show its info and its file structure.
 class ProjectsTab extends StatelessWidget {
@@ -38,7 +48,7 @@ class ProjectsTab extends StatelessWidget {
                 SizedBox(
                   width: double.infinity,
                   child: ElevatedButton.icon(
-                    onPressed: () async {
+                    onPressed: state.analyzing || state.rebuilding ? null : () async {
                       final err = await state.pickApk();
                       if (err != null && context.mounted) {
                         ScaffoldMessenger.of(context).showSnackBar(
@@ -55,6 +65,46 @@ class ProjectsTab extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 12),
+        OutlinedButton.icon(
+          onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(
+            builder: (_) => const LibraryScreen(),
+          )), icon: const Icon(Icons.inventory_2_outlined),
+          label: const Text('Library backup APK'),
+        ),
+        OutlinedButton.icon(
+          onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(
+            builder: (_) => const BatchScreen(),
+          )),
+          icon: const Icon(Icons.playlist_add_check),
+          label: const Text('Audit batch APK'),
+        ),
+        OutlinedButton.icon(
+          onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(
+            builder: (_) => const SplitArchiveScreen(),
+          )), icon: const Icon(Icons.folder_zip_outlined),
+          label: const Text('Inspeksi & ekspor APKS / APKM / XAPK'),
+        ),
+        OutlinedButton.icon(
+          onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(
+            builder: (_) => const SourceEditScreen(),
+          )), icon: const Icon(Icons.edit_note),
+          label: const Text('Editor source Smali / XML'),
+        ),
+        if (LocalOcr.supported)
+          OutlinedButton.icon(
+            onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(
+              builder: (_) => const OcrScreen(),
+            )), icon: const Icon(Icons.document_scanner),
+            label: const Text('OCR gambar lokal'),
+          ),
+        if (ApkEngine.hasNativeEngine)
+          OutlinedButton.icon(
+            onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(
+              builder: (_) => const InstalledScreen(),
+            )),
+            icon: const Icon(Icons.download_outlined),
+            label: const Text('Ekspor APK debug terinstal'),
+          ),
         if (state.analyzing)
           const Card(
             child: Padding(
@@ -101,6 +151,33 @@ class ProjectsTab extends StatelessWidget {
                 ],
               ),
             ),
+          ),
+          const SizedBox(height: 12),
+          if(ApkEngine.hasNativeEngine)
+            OutlinedButton.icon(
+              onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(
+                builder: (_) => DeveloperScreen(path:info.path,sha256:info.sha256,
+                  dexEntries:state.entries.map((e)=>e.name).where((name)=>RegExp(r'^classes(?:[2-9]|[1-9][0-9]+)?\.dex$').hasMatch(name)).toList()),
+              )), icon: const Icon(Icons.build_circle_outlined),
+              label: const Text('Workspace DEX developer'),
+            ),
+          ElevatedButton.icon(
+            onPressed: state.analyzing || state.rebuilding ? null : () {
+              Navigator.of(context).push(MaterialPageRoute<void>(
+                builder: (_) => AuditScreen(path: info.path),
+              ));
+            },
+            icon: const Icon(Icons.shield_outlined),
+            label: const Text('Audit APK & Protection Map'),
+          ),
+          OutlinedButton.icon(
+            onPressed: state.analyzing || state.rebuilding ? null : () {
+              Navigator.of(context).push(MaterialPageRoute<void>(
+                builder: (_) => VpsScreen(path: info.path, serverUrl: state.serverUrl),
+              ));
+            },
+            icon: const Icon(Icons.cloud_outlined),
+            label: const Text('Audit lewat VPS'),
           ),
           const SizedBox(height: 12),
           Card(
@@ -196,7 +273,7 @@ class ProjectsTab extends StatelessWidget {
                   ),
                   const SizedBox(height: 8),
                   const Text(
-                    'AndroidManifest.xml di dalam APK adalah binary XML. Decode penuh (AXML → XML teks) BELUM ada di v0.1.0 — yang ditampilkan di sini adalah info package/version dari PackageManager Android dan keberadaan file manifest. Decode AXML penuh ditargetkan v0.2.0.',
+                    'AndroidManifest.xml adalah binary XML. Buka Audit APK untuk metadata SDK, permission dan komponen dari AXML. Editor/re-encode manifest belum tersedia.',
                     style: TextStyle(color: Colors.grey),
                   ),
                   const SizedBox(height: 8),

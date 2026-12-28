@@ -1,5 +1,66 @@
 # Changelog
 
+> Unreleased preview update: desktop manifest label/simple application-ID variants,
+> fallback-checked locale/density/ABI slimming, bounded bidirectional static
+> XREF/DOT, signed APK-set export and disposable-emulator install helper;
+> mobile APKS/APKM/XAPK inventory and bounded local export. See
+> [implementation status](IMPLEMENTATION_STATUS.md) for limits and test gates.
+
+## Unreleased — native DEX workspace, OCR and encrypted snapshot sync
+
+- Bounded embedded Google Smali/baksmali developer APK DEX roundtrip, single-source editing, explicit PKCS#12 signing/re-alignment/verification and local export; original remains unchanged.
+- Android bundled ML Kit Latin OCR and iOS Vision OCR for selected local images.
+- Owner-only AES-GCM encrypted project archive snapshot push/pull/delete and interactive JDB launcher for debuggable disposable-emulator apps.
+- Real JVM Smali roundtrip and Android device acceptance workflow. Actual runtime results pending on current commit.
+
+## Unreleased — mobile editor, signing and private team review
+
+- Mobile manual decoded Smali/XML editor, literal find/replace, numeric manifest SDK form, diff preview and independent hash-checked file copies.
+- Desktop optional v4 APK signing and explicit .idsig verification; CI disposable-key check.
+- Bounded selected media extraction and desktop Tesseract OCR, verified on a synthetic image locally.
+- Persistent private per-hash review notes with a separate scoped shared token and mobile sync screen.
+- Operator VPS systemd/Caddy/env templates and health check. Optional disposable-emulator process/JDWP/log-count observation.
+- Full on-device decompilation/rebuild, actual VPS/device acceptance and multi-user project sync are still pending.
+
+## Unreleased — source editing and deeper analysis preview
+
+- Manual decoded Smali, UI resource XML and PNG editing with expected-hash checks, diff preview and independent variants (CLI/Tk).
+- Intraprocedural Smali CFG with JSON/DOT, branch/switch/exception edges; offline portable project ZIP with integrity verification.
+- ELF symbols, dependencies and optional local Ghidra report adapter. Actual Ghidra integration remains unverified.
+- Bounded mobile JS/text/PNG asset preview, local crash triage and five opt-in AI audit topics.
+- No release version bump; external-tool and device acceptance gates still apply.
+
+## Unreleased — toolkit and validation preview
+
+- Desktop numeric SDK/manifest variants with original-project preservation, optional Tk project GUI, class-level R8 mapping annotations, direct Smali invoke/branch references and decoded project hash diff.
+- Owned AAB conversion to a signed universal APK using local bundletool and apksigner; no arbitrary split merge.
+- Explicit disposable-emulator smoke-test orchestration for developer-owned debug builds (mock tests, not real-device verification).
+- Mobile batch static audit and JSON export, searchable archive inventory, per-hash manual Protection Map validation checklist.
+- Explicit decoder CSV/TXT export, developer debug APK export (base and splits separately), and FilePicker v13 API corrections.
+- Still a preview; not a claim that all roadmap milestones are complete.
+
+## Unreleased — extended roadmap preview
+
+- Add local companion decode/rebuild/align/sign/verify with external trusted
+  apktool/jadx/Android SDK tools and user-owned keystore. No auto-install.
+- Add authenticated private Node audit worker, bounded queue, raw-file
+  cleanup, explicit HTTPS Flutter upload, optional aggregate AI explanation.
+- Add DEX class/method reference inventory, ELF header metadata, redacted
+  credential indicator counts, PDF, backup library and extra text/protobuf
+  decoders with bounds.
+- Node orchestration/HTTP contract tests; Flutter fixtures and actual built
+  APK signature check in CI. External engine/provider deployment still required.
+
+## Unreleased — audit roadmap preview
+
+- Static, bounded APK audit: AXML manifest metadata, SDK/ABI compatibility, framework/native/JS inventory, DEX header counts, CRC/size diff.
+- Six-layer evidence-backed Protection Map (no bypass or runtime claims), configuration indicators, local text decode, manually supplied logcat diagnostics and first-minute comparison.
+- SHA-256-verified backup/restore and local HTML/JSON export; shared PC/Termux CLI and offline dashboard.
+- Harden ZIP extraction, stream SHA-256, avoid stale APK state, move native work off UI thread.
+- Add synthetic-fixture unit tests and PR test gate. Flutter validation required; no release version bump.
+
+See IMPLEMENTATION_STATUS.md for limitations and incomplete roadmap items.
+
 ## v2.2.0 — planned (approved 2026-12-05)
 
 Scope approved by Ruslim; not built yet. Deep Reverse — proteksi berlapis-lapis.
