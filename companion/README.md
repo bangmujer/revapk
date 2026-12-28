@@ -245,3 +245,47 @@ The launcher verifies the package's debug flag, selects its single PID,
 checks JDWP and allocates/removes only its own forwarding rule. It does
 not install or execute APKs, set automated breakpoints, read app data, or
 perform security-control bypasses. Interactive JDB is operator-controlled.
+
+### Decoded manifest variants, slimming and bidirectional XREF
+
+```bash
+python3 companion/variants.py project --inspect
+python3 companion/variants.py project --label "My test build" --package com.example.variant
+python3 companion/variants.py project --remove-locale values-id --remove-density drawable-hdpi --keep-abi arm64-v8a --output new-variant
+python3 companion/xrefs.py project 'Lcom/example/Main;->run()V' --depth 3 --direction both
+python3 companion/xrefs.py project 'Lcom/example/Main;->run()V' --dot
+python3 companion/editor_gui.py
+```
+
+The desktop GUI has a **Varian APK** tab and method XREF controls.
+The manifest-only application-ID variant preserves existing component class
+names and rejects providers, shared IDs, splits and package-dependent
+manifest declarations. It does not refactor code/resources or guarantee
+clone compatibility. Use a source-level application ID change for complex
+projects. Resource slimming removes explicitly chosen single-qualifier
+directories only if fallback definitions/files remain; retained ABIs must
+contain every native library name. Byte savings are uncompressed estimates.
+Rebuild and sign a new test APK, never overwrite the original. XREF is
+a bounded static call-site explorer, not a runtime dispatch engine.
+
+### APK set inspection, verified export and emulator install check
+
+```bash
+export REVAPK_AAPT=/absolute/path/to/aapt
+export REVAPK_APKSIGNER=/absolute/path/to/apksigner
+export REVAPK_ADB=/absolute/path/to/adb
+python3 companion/splits.py inspect owned.apks
+python3 companion/splits.py export owned.apks new-set
+python3 companion/splits.py smoke owned.apks emulator-5554 com.example.debug --disposable-emulator
+```
+
+APKS/APKM/XAPK/ZIP with one base and unique split IDs. Export checks each
+signature and requires equal package, versionCode and signer certificate
+digests. It preserves each original APK and creates an SHA-256 manifest.
+Multiple alternative device sets are rejected, not merged. Smoke installs
+only an explicitly selected debuggable build on a local disposable emulator
+where that package is absent, verifies package presence, and uninstalls.
+No launch, downgrade, replacement, publisher trust or device-compatibility
+guarantee. Android/iOS project tab also offers bounded local set inventory
+and CRC-checked export (16 MiB per APK, 64 MiB total); signature consistency
+is **not** checked on mobile. Use the desktop verifier for signing checks.

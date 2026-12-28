@@ -1,5 +1,11 @@
 # Changelog
 
+> Unreleased preview update: desktop manifest label/simple application-ID variants,
+> fallback-checked locale/density/ABI slimming, bounded bidirectional static
+> XREF/DOT, signed APK-set export and disposable-emulator install helper;
+> mobile APKS/APKM/XAPK inventory and bounded local export. See
+> [implementation status](IMPLEMENTATION_STATUS.md) for limits and test gates.
+
 ## Unreleased — native DEX workspace, OCR and encrypted snapshot sync
 
 - Bounded embedded Google Smali/baksmali developer APK DEX roundtrip, single-source editing, explicit PKCS#12 signing/re-alignment/verification and local export; original remains unchanged.

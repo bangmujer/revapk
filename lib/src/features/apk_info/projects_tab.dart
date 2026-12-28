@@ -15,6 +15,7 @@ import 'package:revapk/src/features/audit/source_edit_screen.dart';
 import 'package:revapk/src/features/audit/ocr_screen.dart';
 import 'package:revapk/src/core/audit/local_ocr.dart';
 import 'package:revapk/src/features/audit/developer_screen.dart';
+import 'package:revapk/src/features/audit/split_archive_screen.dart';
 
 /// Tab Proyek: pick an APK, show its info and its file structure.
 class ProjectsTab extends StatelessWidget {
@@ -76,6 +77,12 @@ class ProjectsTab extends StatelessWidget {
           )),
           icon: const Icon(Icons.playlist_add_check),
           label: const Text('Audit batch APK'),
+        ),
+        OutlinedButton.icon(
+          onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(
+            builder: (_) => const SplitArchiveScreen(),
+          )), icon: const Icon(Icons.folder_zip_outlined),
+          label: const Text('Inspeksi & ekspor APKS / APKM / XAPK'),
         ),
         OutlinedButton.icon(
           onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(

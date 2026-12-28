@@ -1,5 +1,11 @@
 # Features — RevAPK
 
+> Unreleased preview update: desktop manifest label/simple application-ID variants,
+> fallback-checked locale/density/ABI slimming, bounded bidirectional static
+> XREF/DOT, signed APK-set export and disposable-emulator install helper;
+> mobile APKS/APKM/XAPK inventory and bounded local export. See
+> [implementation status](IMPLEMENTATION_STATUS.md) for limits and test gates.
+
 ## Audit roadmap preview (unreleased)
 
 Open Proyek → Audit APK & Protection Map. Available in source: static manifest, SDK/ABI, framework, native/JS/DEX inventory, metadata diff, configuration indicators, six-layer Protection Map, backup/restore, local HTML/JSON report, text decoder, pasted log diagnostics and timeline comparison. CLI: `dart run tool/revapk.dart --help`. These are bounded read-only foundations, not full roadmap features. See IMPLEMENTATION_STATUS.md.

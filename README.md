@@ -1,5 +1,11 @@
 <p align="center"><img src="assets/logo.png" width="128" alt="RevAPK logo"></p>
 
+> Unreleased preview update: desktop manifest label/simple application-ID variants,
+> fallback-checked locale/density/ABI slimming, bounded bidirectional static
+> XREF/DOT, signed APK-set export and disposable-emulator install helper;
+> mobile APKS/APKM/XAPK inventory and bounded local export. See
+> [implementation status](IMPLEMENTATION_STATUS.md) for limits and test gates.
+
 # RevAPK
 
 **RevAPK — APK decompile / recompile toolkit.**

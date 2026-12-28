@@ -13,6 +13,8 @@ from tkinter import filedialog, messagebox, ttk
 
 from project_tools import edit_sdk, structure, project_diff, SDK_KEYS
 from resources import create_variant, MAX_XML
+from variants import inspect as inspect_variant, create as create_safe_variant
+from xrefs import explore
 
 
 class Editor(tk.Tk):
@@ -27,6 +29,10 @@ class Editor(tk.Tk):
         self.mapping = tk.StringVar()
         self.compare = tk.StringVar()
         self.sdk = {key: tk.StringVar() for key in SDK_KEYS}
+        self.variant_fields = {key: tk.StringVar() for key in ("label", "package", "locales", "densities", "abis")}
+        self.xref_method = tk.StringVar()
+        self.xref_depth = tk.StringVar(value="3")
+        self.xref_direction = tk.StringVar(value="both")
         self.events = Queue()
         self.busy = False
         self.actions = []
@@ -38,9 +44,9 @@ class Editor(tk.Tk):
         self.path_row(container, "Output varian baru", self.output, self.select_output)
         tabs = ttk.Notebook(container)
         tabs.pack(fill="x", pady=12)
-        sdk_tab, profile_tab, structure_tab, diff_tab = [ttk.Frame(tabs, padding=10) for _ in range(4)]
-        for pane, label in zip((sdk_tab, profile_tab, structure_tab, diff_tab),
-                               ("SDK / Manifest", "Resource", "Struktur Smali", "Diff proyek")):
+        sdk_tab, profile_tab, structure_tab, diff_tab, variant_tab = [ttk.Frame(tabs, padding=10) for _ in range(5)]
+        for pane, label in zip((sdk_tab, profile_tab, structure_tab, diff_tab, variant_tab),
+                               ("SDK / Manifest", "Resource", "Struktur Smali", "Diff proyek", "Varian APK")):
             tabs.add(pane, text=label)
         row = ttk.Frame(sdk_tab)
         row.pack(fill="x")
@@ -56,10 +62,28 @@ class Editor(tk.Tk):
         self.button(profile_tab, "Buat varian resource", lambda: self.resource_action(True))
         self.path_row(structure_tab, "Mapping R8 opsional", self.mapping,
                       lambda: self.pick_file(self.mapping, [("Text", "*.txt")]))
+        xref = ttk.Frame(structure_tab)
+        xref.pack(fill="x", pady=4)
+        ttk.Label(xref, text="ID method").pack(side="left")
+        ttk.Entry(xref, textvariable=self.xref_method).pack(side="left", fill="x", expand=True, padx=5)
+        ttk.Combobox(xref, textvariable=self.xref_direction, values=("both", "incoming", "outgoing"), state="readonly", width=10).pack(side="left")
+        ttk.Spinbox(xref, from_=1, to=8, textvariable=self.xref_depth, width=4).pack(side="left", padx=5)
         self.button(structure_tab, "Petakan deklarasi, invoke & branch", self.graph_action)
+        self.button(structure_tab, "Telusuri XREF", self.xref_action)
         self.path_row(diff_tab, "Proyek pembanding", self.compare,
                       lambda: self.pick_directory(self.compare))
         self.button(diff_tab, "Bandingkan hash file", self.diff_action)
+        for key, label in (("label", "Label aplikasi"), ("package", "Application ID baru"),
+                           ("locales", "Hapus locale (CSV)"), ("densities", "Hapus density (CSV)"),
+                           ("abis", "Pertahankan ABI (CSV)")):
+            field = ttk.Frame(variant_tab)
+            field.pack(fill="x", pady=2)
+            ttk.Label(field, text=label, width=24).pack(side="left")
+            ttk.Entry(field, textvariable=self.variant_fields[key]).pack(side="left", fill="x", expand=True)
+        ttk.Label(variant_tab, text="Application ID: manifest sederhana saja, bukan refactor kode.").pack(anchor="w")
+        self.button(variant_tab, "Inventaris", self.variant_inspect)
+        self.button(variant_tab, "Preview varian", lambda: self.variant_action(False))
+        self.button(variant_tab, "Buat varian", lambda: self.variant_action(True))
         self.status = tk.StringVar(value="Siap")
         ttk.Label(container, textvariable=self.status).pack(anchor="w")
         result_frame = ttk.Frame(container)
@@ -143,6 +167,29 @@ class Editor(tk.Tk):
         source = self.path(self.project.get(), "Proyek")
         mapping = Path(self.mapping.get()) if self.mapping.get().strip() else None
         self.run(lambda: structure(source, mapping))
+
+    def xref_action(self):
+        source = self.path(self.project.get(), "Proyek")
+        mapping = Path(self.mapping.get()) if self.mapping.get().strip() else None
+        method = self.xref_method.get().strip()
+        depth = int(self.xref_depth.get())
+        direction = self.xref_direction.get()
+        self.run(lambda: explore(structure(source, mapping), method, depth, direction))
+
+    def variant_inspect(self):
+        source = self.path(self.project.get(), "Proyek")
+        self.run(lambda: inspect_variant(source))
+
+    def variant_action(self, apply):
+        source = self.path(self.project.get(), "Proyek")
+        values = {key: var.get().strip() for key, var in self.variant_fields.items()}
+        def csv(key):
+            return [part.strip() for part in values[key].split(",") if part.strip()]
+        options = dict(label=values["label"] or None, package=values["package"] or None,
+                       remove_locales=csv("locales"), remove_densities=csv("densities"),
+                       keep_abis=csv("abis"))
+        target = self.destination(apply)
+        self.run(lambda: create_safe_variant(source, target, **options))
 
     def diff_action(self):
         source = self.path(self.project.get(), "Proyek")

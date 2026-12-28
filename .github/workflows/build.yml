@@ -63,6 +63,17 @@ jobs:
           node companion/revapk.mjs sign "$APK" "$WORK/signed.apk" "$WORK/test.jks" revapk-ci --v4
           node companion/revapk.mjs verify "$WORK/signed.apk" --v4
           test -s "$WORK/signed.apk.idsig"
+      - name: Verify actual signed APK set export
+        run: |
+          export REVAPK_AAPT=$(find "$ANDROID_HOME/build-tools" -name aapt -type f | sort -V | tail -n 1)
+          export REVAPK_APKSIGNER=$(find "$ANDROID_HOME/build-tools" -name apksigner -type f | sort -V | tail -n 1)
+          test -n "$REVAPK_AAPT" && test -n "$REVAPK_APKSIGNER"
+          WORK=$(mktemp -d)
+          trap 'rm -rf "$WORK"' EXIT
+          cp build/app/outputs/flutter-apk/app-release.apk "$WORK/base.apk"
+          (cd "$WORK" && zip -q owned.apks base.apk)
+          python3 companion/splits.py export "$WORK/owned.apks" "$WORK/exported"
+          cmp "$WORK/base.apk" "$WORK/exported/part-00.apk"
       - uses: actions/upload-artifact@v4
         with:
           name: apk
