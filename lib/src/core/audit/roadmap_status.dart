@@ -9,7 +9,7 @@ class AuditRoadmap {
     'ai-full-decompile', 'patch-theme', 'ui-injector', 'patch-profiles', 'original-vs-mod', 'detect-framework', 'auto-decode-string',
     'js-multilayer-decoder', 'secret-finder', 'crypto-finder', 'protobuf-decoder', 'hardcoded-secrets', 'ai-4', 'ai-13', 'ai-2', 'ai-6', 'ai-structure-mapper',
     'apk-library-manager', 'desktop-companion-cli', 'web-dashboard', 'auto-backup-restore',
-    'method-api-map', 'manifest-editor', 'merge-split-aab', 'deobfuscate-mapping',
+    'method-api-map', 'manifest-editor', 'extract-installed', 'export-decode-csv', 'merge-split-aab', 'deobfuscate-mapping',
     'smali-diff', 'batch-patch', 'smoke-test', 'xref-cfg', 'ai-42', 'packer-detect', 'behavior-timeline-60s', 'compare-behavior-2-versions', 'protection-map', 'protection-map-ui',
   };
 

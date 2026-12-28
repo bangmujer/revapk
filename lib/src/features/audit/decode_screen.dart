@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'dart:typed_data';
 import '../../core/utils/proto_inspector.dart';
 import '../../core/utils/decode_utils.dart';
+import '../../core/audit/project_files.dart';
 
 /// View bounded decoding chains for manually supplied encoded text.
 class DecodeScreen extends StatefulWidget {
@@ -17,7 +18,26 @@ class DecodeScreen extends StatefulWidget {
 class _DecodeScreenState extends State<DecodeScreen> {
   final _input = TextEditingController();
   List<String> _chain = const [];
-  String? _proto;
+  String? _proto, _exportStatus;
+
+  Future<void> _export() async {
+    final chain = List<String>.of(_chain);
+    final confirmed = await showDialog<bool>(context: context, builder: (context) => AlertDialog(
+      title: const Text('Simpan hasil decode?'),
+      content: const Text('CSV dan TXT akan berisi teks asli dan hasil decode. Jangan simpan token atau data sensitif yang tidak perlu. File hanya disimpan lokal.'),
+      actions: [
+        TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Batal')),
+        FilledButton(onPressed: () => Navigator.pop(context, true), child: const Text('Simpan')),
+      ],
+    ));
+    if (confirmed != true || !mounted) return;
+    try {
+      final path = await ProjectFiles.exportDecode(chain);
+      if (mounted) setState(() => _exportStatus = 'Disimpan: $path');
+    } catch (_) {
+      if (mounted) setState(() => _exportStatus = 'Gagal menyimpan ekspor.');
+    }
+  }
 
   void _inspectProto() {
     setState(() {
@@ -55,6 +75,10 @@ class _DecodeScreenState extends State<DecodeScreen> {
         TextButton(onPressed: () => setState(() { _input.clear(); _chain = []; _proto=null; }),
             child: const Text('Clear')),
       ]),
+      if (_chain.length > 1)
+        OutlinedButton.icon(onPressed: _export, icon: const Icon(Icons.save_alt),
+          label: const Text('Ekspor CSV + TXT')),
+      if (_exportStatus != null) SelectableText(_exportStatus!),
       if(_proto!=null) SelectableText(_proto!),
       if (_chain.length == 1) const Text('Tidak ada layer yang berhasil didecode.'),
       for (var i = 1; i < _chain.length; i++) Card(child: Padding(

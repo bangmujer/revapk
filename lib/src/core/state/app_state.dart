@@ -85,12 +85,12 @@ class AppState extends ChangeNotifier with LogStore {
 
   /// Pick an APK file and load its info + structure.
   Future<String?> pickApk() async {
-    final files = await FilePicker.pickFiles(
+    final file = await FilePicker.pickFile(
       type: FileType.custom,
       allowedExtensions: ['apk'],
     );
-    if (files.isEmpty) return null;
-    final path = files.single.path;
+    if (file == null) return null;
+    final path = file.path;
     if (path == null) return 'File yang dipilih tidak punya path.';
     await loadApk(path);
     return null;

@@ -7,6 +7,7 @@ import 'package:crypto/crypto.dart';
 import 'package:path_provider/path_provider.dart';
 import 'apk_audit.dart';
 import 'pdf_report.dart';
+import '../utils/decoder_export.dart';
 
 /// Always creates a new copy; never overwrites the selected original.
 class ProjectFiles {
@@ -57,6 +58,24 @@ class ProjectFiles {
       return restored.path;
     } catch (_) {
       await destination.delete(recursive: true);
+      rethrow;
+    }
+  }
+
+  /// Explicit export of user-provided decoder data; never uploaded.
+  static Future<String> exportDecode(List<String> chain) async {
+    final csv = DecoderExport.csv(chain);
+    final text = DecoderExport.text(chain);
+    final root = await getApplicationDocumentsDirectory();
+    final base = Directory('${root.path}/RevAPK/reports');
+    await base.create(recursive: true);
+    final dir = await base.createTemp('decode-');
+    try {
+      await File('${dir.path}/decoded.csv').writeAsString(csv);
+      await File('${dir.path}/decoded.txt').writeAsString(text);
+      return dir.path;
+    } catch (_) {
+      await dir.delete(recursive: true);
       rethrow;
     }
   }

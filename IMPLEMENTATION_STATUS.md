@@ -9,11 +9,11 @@ build Android/iOS sebelum merge/rilis.
 
 | Roadmap | Sudah tersedia dalam perubahan source | Belum selesai / batas |
 | --- | --- | --- |
-| v0.2.0 | AXML metadata, SDK/ABI, permission/library, diff ZIP; desktop apktool/jadx decode/rebuild/align/sign/verify; decoded SDK editor (CLI/Tk), AAB to universal APK with bundletool | General manifest GUI/re-encode on mobile, on-device smali engine, installed-app export, arbitrary split merging, clone/slim; actual external-tool integration pending |
+| v0.2.0 | AXML metadata, SDK/ABI, permission/library, diff ZIP; desktop apktool/jadx decode/rebuild/align/sign/verify; decoded SDK editor (CLI/Tk), AAB to universal APK with bundletool; local export of visible debuggable installed apps (base and splits separately) | General manifest GUI/re-encode on mobile, on-device smali engine, general installed-app export, arbitrary split merging, clone/slim; actual external-tool integration pending |
 | v0.3.0 | Native inventory/ELF header, search/filter APK entries, sequential mobile batch static audit with JSON export; logs and HTML/JSON/PDF; authenticated VPS queue; desktop own-keystore signing, plain resource variants via CLI/Tk and batch resource variants | Full resource and Smali editors, v4 signing sidecar, runtime instrumentation, arbitrary batch mutation, server deployment and AI porting |
 | v0.4.0 | SHA-256 comparison, certificate verification via apksigner, class annotations from supplied R8 mapping; local full decode/rebuild toolchain, resource theme profile variants | Ghidra, sandbox, official publisher certificate verification, theme/translation injection, AI automation |
 | v0.5.0 | Framework markers, DEX header and class/method-ID inventory, reusable resource profiles, decoded project SHA-256 file diff | Framework-specific decompile, Gradle reconstruction, profile automation, project sharing |
-| v0.6.0 | Text decode chain, Base32/HTML/quoted-printable/gzip/JWT, protobuf wire structure, JS listing, redacted credential indicator counts | Full decoded JS/asset viewer, schema-based protobuf, execution of decrypt routines, security code flow |
+| v0.6.0 | Text decode chain with explicit local CSV/TXT export, Base32/HTML/quoted-printable/gzip/JWT, protobuf wire structure, JS listing, redacted credential indicator counts | Full decoded JS/asset viewer, schema-based protobuf, execution of decrypt routines, security code flow |
 | v0.7.0 | Static framework/SDK, config scoring, crypto public API reference categories, configurable opt-in aggregate AI explanation | Full AI assistant, crypto flow and actual runtime validation, per-code chat and patch advisor |
 | v0.8.0 | Manifest components, DEX class/method ID references, static direct Smali invoke sites and method declarations, class names from supplied mapping; logs and optional aggregate explanation | Virtual dispatch/reflection/full call graph, AI source analysis, verified crash fix loop and autonomous agent |
 | v0.9.0 | CLI, HTML dashboard, local hash backup library, VPS job API | Public/multi-tenant dashboard, update automation, team collaboration |
@@ -33,9 +33,10 @@ build Android/iOS sebelum merge/rilis.
 - Node smoke-test orchestration is covered by mock tests. It requires a
   disposable Android emulator and signed debug build and does not run until
   explicitly invoked. Not a full behavior sandbox.
-- Mobile batch scanning, ZIP inventory and per-hash manual validation checklist
+- Mobile batch scanning, ZIP inventory, decoder CSV/TXT export, developer debug APK export and per-hash manual validation checklist
   have source implementation; Flutter analysis/tests and Android/iOS builds
   must pass for the current commit.
+- Android developer APK export lists visible launchable debug packages only; no QUERY_ALL_PACKAGES permission, root, app-data backup or split merging. Device validation is pending.
 - Manual validation outcomes are user-recorded, not RevAPK-proven. No secret
   dumping, automated security-control bypass or untrusted code execution.
 

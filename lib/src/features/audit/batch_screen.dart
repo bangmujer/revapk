@@ -26,7 +26,6 @@ class _BatchScreenState extends State<BatchScreen> {
       final picked = await FilePicker.pickFiles(
         type: FileType.custom,
         allowedExtensions: ['apk'],
-        allowMultiple: true,
       );
       if (!mounted || picked.isEmpty) return;
       final paths = picked.map((f) => f.path).whereType<String>().toSet().toList();

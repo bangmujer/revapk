@@ -46,11 +46,11 @@ class _AuditScreenState extends State<AuditScreen> {
   }
 
   Future<String> _compare() async {
-    final files = await FilePicker.pickFiles(
+    final file = await FilePicker.pickFile(
       type: FileType.custom, allowedExtensions: ['apk'],
     );
-    if (files.isEmpty || files.single.path == null) return 'Perbandingan dibatalkan.';
-    final diff = await compute(ApkDiff.compareFiles, (widget.path, files.single.path!));
+    if (file == null || file.path == null) return 'Perbandingan dibatalkan.';
+    final diff = await compute(ApkDiff.compareFiles, (widget.path, file.path!));
     if (mounted) setState(() => _diff = diff);
     return 'Perbandingan selesai. CRC dan ukuran bukan bukti autentisitas.';
   }

@@ -6,6 +6,7 @@
 - Owned AAB conversion to a signed universal APK using local bundletool and apksigner; no arbitrary split merge.
 - Explicit disposable-emulator smoke-test orchestration for developer-owned debug builds (mock tests, not real-device verification).
 - Mobile batch static audit and JSON export, searchable archive inventory, per-hash manual Protection Map validation checklist.
+- Explicit decoder CSV/TXT export, developer debug APK export (base and splits separately), and FilePicker v13 API corrections.
 - Still a preview; not a claim that all roadmap milestones are complete.
 
 ## Unreleased — extended roadmap preview

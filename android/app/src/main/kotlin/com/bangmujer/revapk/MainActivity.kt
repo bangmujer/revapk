@@ -1,6 +1,7 @@
 package com.bangmujer.revapk
 
 import com.bangmujer.revapk.engine.ApkEngine
+import com.bangmujer.revapk.engine.InstalledExports
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
@@ -32,6 +33,12 @@ class MainActivity : FlutterActivity() {
         ).setMethodCallHandler { call, result ->
             try {
                 when (call.method) {
+                    "listDebugApps" -> result.success(InstalledExports.list(applicationContext))
+                    "exportDebugApp" -> {
+                        val name = call.argument<String>("package")
+                            ?: return@setMethodCallHandler result.error("NO_PACKAGE", "package required", null)
+                        result.success(InstalledExports.export(applicationContext, name))
+                    }
                     "listZipEntries" -> {
                         val path = call.argument<String>("path")
                             ?: return@setMethodCallHandler result.error(

@@ -10,6 +10,7 @@ import 'package:revapk/src/features/audit/audit_screen.dart';
 import 'package:revapk/src/features/audit/vps_screen.dart';
 import 'package:revapk/src/features/audit/library_screen.dart';
 import 'package:revapk/src/features/audit/batch_screen.dart';
+import 'package:revapk/src/features/audit/installed_screen.dart';
 
 /// Tab Proyek: pick an APK, show its info and its file structure.
 class ProjectsTab extends StatelessWidget {
@@ -72,6 +73,14 @@ class ProjectsTab extends StatelessWidget {
           icon: const Icon(Icons.playlist_add_check),
           label: const Text('Audit batch APK'),
         ),
+        if (ApkEngine.hasNativeEngine)
+          OutlinedButton.icon(
+            onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(
+              builder: (_) => const InstalledScreen(),
+            )),
+            icon: const Icon(Icons.download_outlined),
+            label: const Text('Ekspor APK debug terinstal'),
+          ),
         if (state.analyzing)
           const Card(
             child: Padding(

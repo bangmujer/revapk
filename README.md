@@ -52,7 +52,8 @@ New source on the preview branch: local desktop SDK variants and editor GUI,
 decoded project hash diff, Smali direct invocation and branch-reference map,
 AAB universal APK conversion with local tools, and disposable-emulator smoke
 test orchestration. The Flutter app adds batch audit, searchable APK inventory,
-and a per-hash manual validation checklist. See [companion instructions](companion/README.md)
+a per-hash manual validation checklist, CSV/TXT decoder export, and explicit export
+of Android launchable debug APKs with separate base/split copies. See [companion instructions](companion/README.md)
 and [implementation status](IMPLEMENTATION_STATUS.md) for exact limits.
 
 ## What v0.1.0 actually does (released baseline)

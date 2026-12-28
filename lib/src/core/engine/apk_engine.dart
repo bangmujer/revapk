@@ -121,6 +121,22 @@ class ApkEngine {
     }
   }
 
+  /// Discover visible Android developer debug apps only.
+  static Future<List<Map<String, String>>> listDebugApps() async {
+    if (!hasNativeEngine) return [];
+    final rows = await _channel.invokeListMethod<dynamic>('listDebugApps') ?? [];
+    return rows.map((row) => Map<String, String>.from(row as Map)).toList();
+  }
+
+  /// Export a new local copy of the selected debug package, including splits.
+  static Future<List<Map<String, String>>> exportDebugApp(String package) async {
+    if (!hasNativeEngine) throw UnsupportedError('Android only');
+    final rows = await _channel.invokeListMethod<dynamic>(
+      'exportDebugApp', {'package': package},
+    ) ?? [];
+    return rows.map((row) => Map<String, String>.from(row as Map)).toList();
+  }
+
   /// Human-readable size, e.g. 31.01 MB. Delegates to [FormatUtils].
   static String formatSize(int bytes) => FormatUtils.formatSize(bytes);
 }
