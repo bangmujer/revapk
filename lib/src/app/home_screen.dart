@@ -41,7 +41,7 @@ class _HomeScreenState extends State<HomeScreen> {
           children: [
             Text(titles[_index]),
             const Text(
-              'RevAPK v0.1.0 — decompile / recompile APK',
+              'RevAPK v0.1.0 — audit preview',
               style: TextStyle(fontSize: 12, color: Colors.grey),
             ),
           ],

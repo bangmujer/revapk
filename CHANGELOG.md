@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased — audit roadmap preview
+
+- Static, bounded APK audit: AXML manifest metadata, SDK/ABI compatibility, framework/native/JS inventory, DEX header counts, CRC/size diff.
+- Six-layer evidence-backed Protection Map (no bypass or runtime claims), configuration indicators, local text decode, manually supplied logcat diagnostics and first-minute comparison.
+- SHA-256-verified backup/restore and local HTML/JSON export; shared PC/Termux CLI and offline dashboard.
+- Harden ZIP extraction, stream SHA-256, avoid stale APK state, move native work off UI thread.
+- Add synthetic-fixture unit tests and PR test gate. Flutter validation required; no release version bump.
+
+See IMPLEMENTATION_STATUS.md for limitations and incomplete roadmap items.
+
 ## v2.2.0 — planned (approved 2026-12-05)
 
 Scope approved by Ruslim; not built yet. Deep Reverse — proteksi berlapis-lapis.

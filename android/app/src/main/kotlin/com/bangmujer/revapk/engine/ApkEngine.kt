@@ -37,17 +37,18 @@ class ApkEngine(private val context: Context) {
 
     /** Extracts [file] into the app cache dir; returns the extracted dir. */
     fun unzipToCache(file: File): String {
-        val dest = File(
-            context.cacheDir,
-            "revapk/extracted/${file.nameWithoutExtension}",
-        )
-        if (dest.exists()) dest.deleteRecursively()
-        dest.mkdirs()
-        val count = ZipUtils.unzipTo(file, dest)
-        if (count == 0) {
-            throw IllegalStateException("APK kosong / tidak ada entri")
+        val parent = File(context.cacheDir, "revapk/extracted")
+        require(parent.mkdirs() || parent.isDirectory) { "Cannot create extraction folder" }
+        val dest = File(parent, java.util.UUID.randomUUID().toString())
+        require(dest.mkdir()) { "Cannot create extraction workspace" }
+        try {
+            val count = ZipUtils.unzipTo(file, dest)
+            require(count > 0) { "APK kosong / tidak ada entri" }
+            return dest.absolutePath
+        } catch (e: Exception) {
+            dest.deleteRecursively()
+            throw e
         }
-        return dest.absolutePath
     }
 
     /** Re-zips [sourceDir] into [outputFile]; returns the output path. */

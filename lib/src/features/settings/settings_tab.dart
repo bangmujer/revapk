@@ -155,7 +155,7 @@ class _SettingsTabState extends State<SettingsTab> {
                 SizedBox(height: 8),
                 Text(
                   'RevAPK v0.1.0 — toolkit decompile / recompile APK.\n\n'
-                  'Batas jujur: full apktool Java TIDAK bisa jalan di HP. Mesin v0.1.0 adalah Flutter UI + engine Kotlin native (unzip, list entri, info package via PackageManager, re-zip). Decode AXML penuh, eksekusi patch smali, dan signing apksig masuk v0.2.0. Mode VPS untuk iPhone menunggu server di VPS.\n\n'
+                  'Batas jujur: full apktool Java TIDAK bisa jalan di HP. Mesin v0.1.0 adalah Flutter UI + engine Kotlin native (unzip, list entri, info package via PackageManager, re-zip). Audit preview membaca metadata AXML, SDK, permission dan lapisan proteksi. Editor AXML, eksekusi patch smali dan signing masih planned. Mode VPS untuk iPhone menunggu server di VPS.\n\n'
                   'Gunakan hanya untuk APK milik sendiri atau yang kamu punya izin untuk memodifikasinya.',
                   style: TextStyle(color: Colors.grey),
                 ),

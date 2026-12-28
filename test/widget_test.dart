@@ -1,9 +1,11 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:revapk/src/app/app.dart';
 
 void main() {
   testWidgets('RevAPK smoke test — home tabs render', (tester) async {
+    SharedPreferences.setMockInitialValues({});
     await tester.pumpWidget(const RevApkApp());
     await tester.pumpAndSettle();
 

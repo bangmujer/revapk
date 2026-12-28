@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:convert';
 
 import 'package:crypto/crypto.dart';
 
@@ -8,11 +9,10 @@ class HashUtils {
 
   /// Lower-case hex SHA-256 of a file's bytes.
   static Future<String> sha256OfFile(File file) async {
-    final bytes = await file.readAsBytes();
-    return sha256.convert(bytes).toString();
+    return (await sha256.bind(file.openRead()).first).toString();
   }
 
   /// Lower-case hex SHA-256 of a UTF-8 string.
   static String sha256OfString(String value) =>
-      sha256.convert(value.codeUnits).toString();
+      sha256.convert(utf8.encode(value)).toString();
 }

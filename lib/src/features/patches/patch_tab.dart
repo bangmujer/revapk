@@ -4,6 +4,7 @@ import 'package:revapk/src/core/models/patch_script.dart';
 import 'package:revapk/src/core/models/roadmap_feature.dart';
 import 'package:revapk/src/core/state/app_state.dart';
 import 'package:revapk/src/widgets/app_chip.dart';
+import 'package:revapk/src/core/audit/roadmap_status.dart';
 
 /// Tab Patch: pick scripts. v0.1.0 stages them only — execution is v0.2.0.
 class PatchTab extends StatelessWidget {
@@ -112,12 +113,12 @@ class PatchTab extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Segera hadir — roadmap v0.2.0 sampai v0.9.0',
+                  'Roadmap v0.2.0 sampai v2.2.0',
                   style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
                 ),
                 SizedBox(height: 8),
                 Text(
-                  'Semua fitur di bawah ini sudah disetujui Ruslim dan tercatat di roadmap. Belum bisa dipakai di v0.1.0.',
+                  'Roadmap asli tetap tercatat. Label Fondasi audit berarti sebagian analisis read-only tersedia di Proyek > Audit APK, bukan eksekusi fitur lengkap.',
                   style: TextStyle(color: Colors.grey),
                 ),
               ],
@@ -141,9 +142,9 @@ class PatchTab extends StatelessWidget {
             ...section.features.map(
               (f) => Card(
                 child: ListTile(
-                  leading: const Icon(
-                    Icons.upcoming_outlined,
-                    color: Color(0xFF7C6CFF),
+                  leading: Icon(
+                    AuditRoadmap.hasFoundation(f.id) ? Icons.analytics_outlined : Icons.upcoming_outlined,
+                    color: const Color(0xFF7C6CFF),
                   ),
                   title: Text(f.name),
                   subtitle: Column(
@@ -152,6 +153,7 @@ class PatchTab extends StatelessWidget {
                       Text(f.description),
                       const SizedBox(height: 4),
                       AppChip('kategori: ${f.category.label}'),
+                      AppChip(AuditRoadmap.hasFoundation(f.id) ? 'Fondasi audit' : 'Planned'),
                     ],
                   ),
                   isThreeLine: true,

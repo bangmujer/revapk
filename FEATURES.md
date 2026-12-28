@@ -1,4 +1,10 @@
-# Features — RevAPK v0.1.0
+# Features — RevAPK
+
+## Audit roadmap preview (unreleased)
+
+Open Proyek → Audit APK & Protection Map. Available in source: static manifest, SDK/ABI, framework, native/JS/DEX inventory, metadata diff, configuration indicators, six-layer Protection Map, backup/restore, local HTML/JSON report, text decoder, pasted log diagnostics and timeline comparison. CLI: `dart run tool/revapk.dart --help`. These are bounded read-only foundations, not full roadmap features. See IMPLEMENTATION_STATUS.md.
+
+## Released v0.1.0 baseline
 
 Only features verified in the v0.1.0 source are listed here.
 

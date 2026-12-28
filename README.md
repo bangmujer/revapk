@@ -6,7 +6,36 @@
 
 Pick an APK, inspect its structure, stage patch scripts (ad removal, tracker removal), and rebuild it. Android-first, on-device. iPhone is supported through an optional VPS mode.
 
-## What v0.1.0 actually does
+## Audit roadmap preview (development branch)
+
+The release version remains v0.1.0. This development slice adds **Audit APK &
+Protection Map** under **Proyek**, on Android and iOS (local static analysis).
+It does not complete all planned milestones.
+
+- Bounded, CRC-checked ZIP reads; compiled AXML manifest metadata (package,
+  permission, min/target/max SDK, components, libraries and configuration).
+- Static compatibility checks against a selected Android API and native ABI.
+- ZIP metadata diff, framework/native library/JS inventory, DEX header counts.
+- Six-layer Protection Map with static indicators, evidence and explicit
+  unverified status; no security-control bypass or live instrumentation.
+- Configuration-risk heuristic, local text decoder, imported logcat diagnostics
+  and first-minute event-count comparison (no live collection or AI).
+- SHA-256-verified original backup and restore to a new file, export HTML/JSON.
+- Local PC/Termux CLI and offline HTML dashboard; no network required.
+
+Run the companion after `flutter pub get`:
+
+```sh
+dart run tool/revapk.dart scan sample.apk
+dart run tool/revapk.dart diff original.apk updated.apk
+dart run tool/revapk.dart dashboard report.html original.apk updated.apk
+```
+
+See [IMPLEMENTATION_STATUS.md](IMPLEMENTATION_STATUS.md) for the actual
+coverage and dependencies across v0.2.0–v2.2.0. The main roadmap below remains
+as approved historical scope, not a release claim.
+
+## What v0.1.0 actually does (released baseline)
 
 - Pick an `.apk` file and show real info: file name, size, SHA-256, package name, version name/code (via Android `PackageManager`).
 - List the APK's ZIP structure (entries, folders, sizes) — natively in Kotlin on Android, with a pure-Dart fallback elsewhere.

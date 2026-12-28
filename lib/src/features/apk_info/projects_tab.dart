@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 
 import 'package:revapk/src/core/state/app_state.dart';
 import 'package:revapk/src/core/engine/apk_engine.dart';
+import 'package:revapk/src/features/audit/audit_screen.dart';
 
 /// Tab Proyek: pick an APK, show its info and its file structure.
 class ProjectsTab extends StatelessWidget {
@@ -38,7 +39,7 @@ class ProjectsTab extends StatelessWidget {
                 SizedBox(
                   width: double.infinity,
                   child: ElevatedButton.icon(
-                    onPressed: () async {
+                    onPressed: state.analyzing || state.rebuilding ? null : () async {
                       final err = await state.pickApk();
                       if (err != null && context.mounted) {
                         ScaffoldMessenger.of(context).showSnackBar(
@@ -101,6 +102,16 @@ class ProjectsTab extends StatelessWidget {
                 ],
               ),
             ),
+          ),
+          const SizedBox(height: 12),
+          ElevatedButton.icon(
+            onPressed: state.analyzing || state.rebuilding ? null : () {
+              Navigator.of(context).push(MaterialPageRoute<void>(
+                builder: (_) => AuditScreen(path: info.path),
+              ));
+            },
+            icon: const Icon(Icons.shield_outlined),
+            label: const Text('Audit APK & Protection Map'),
           ),
           const SizedBox(height: 12),
           Card(
@@ -196,7 +207,7 @@ class ProjectsTab extends StatelessWidget {
                   ),
                   const SizedBox(height: 8),
                   const Text(
-                    'AndroidManifest.xml di dalam APK adalah binary XML. Decode penuh (AXML → XML teks) BELUM ada di v0.1.0 — yang ditampilkan di sini adalah info package/version dari PackageManager Android dan keberadaan file manifest. Decode AXML penuh ditargetkan v0.2.0.',
+                    'AndroidManifest.xml adalah binary XML. Buka Audit APK untuk metadata SDK, permission dan komponen dari AXML. Editor/re-encode manifest belum tersedia.',
                     style: TextStyle(color: Colors.grey),
                   ),
                   const SizedBox(height: 8),

@@ -14,6 +14,7 @@ import 'package:revapk/src/core/models/patch_script.dart';
 import 'package:revapk/src/core/models/project_record.dart';
 import 'package:revapk/src/core/utils/constants.dart';
 import 'package:revapk/src/core/engine/apk_engine.dart';
+import 'package:revapk/src/core/audit/project_files.dart';
 import 'package:revapk/src/features/history/history_store.dart';
 import 'package:revapk/src/features/settings/settings_store.dart';
 import 'package:revapk/src/features/terminal/log_store.dart';
@@ -96,17 +97,21 @@ class AppState extends ChangeNotifier with LogStore {
   }
 
   Future<void> loadApk(String path) async {
+    if (analyzing || rebuilding) return;
     analyzing = true;
+    apkInfo = null;
     analyzeError = null;
     entries = [];
     extractedDir = null;
     outputPath = null;
     rebuildStatus = 'Belum ada rebuild.';
+    logs.clear();
     addLog('PROYEK', 'Memilih APK: $path');
     notifyListeners();
     try {
-      apkInfo = await ApkEngine.getApkInfo(path);
+      final selected = await ApkEngine.getApkInfo(path);
       entries = await ApkEngine.listZipEntries(path);
+      apkInfo = selected;
       final info = apkInfo;
       if (info != null) {
         addLog(
@@ -148,6 +153,7 @@ class AppState extends ChangeNotifier with LogStore {
   /// This proves the round-trip works. Full signing (apksig) is v0.2.0 —
   /// the output of v0.1.0 is an unsigned re-zipped APK and is labelled so.
   Future<void> rebuild() async {
+    if (analyzing || rebuilding) return;
     final info = apkInfo;
     if (info == null) {
       rebuildStatus = 'Pilih APK dulu di tab Proyek.';
@@ -183,7 +189,9 @@ class AppState extends ChangeNotifier with LogStore {
     );
     notifyListeners();
     try {
-      final dir = await ApkEngine.unzipToCache(info.path);
+      final backup = await ProjectFiles.backup(info.path, info.sha256);
+      addLog('BACKUP', 'Hash backup terverifikasi', LogLevel.success);
+      final dir = await ApkEngine.unzipToCache(backup);
       if (dir == null) {
         rebuildStatus = 'Gagal mengekstrak APK (engine native tidak merespons).';
         addLog('REBUILD', 'Gagal mengekstrak APK', LogLevel.error);
