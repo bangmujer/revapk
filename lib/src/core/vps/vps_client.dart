@@ -58,9 +58,22 @@ class VpsClient {
   Future<Map<String, dynamic>> status(String id) =>
       _request('GET', 'jobs/${_validateId(id)}');
 
-  /// Optional model explanation of aggregate facts (not raw APK/source).
-  Future<Map<String, dynamic>> explain(String id) =>
-      _request('POST', 'jobs/${_validateId(id)}/explain');
+  static const explanationTopics = {
+    'overview': 'Ringkasan',
+    'compatibility': 'Kompatibilitas',
+    'structure': 'Struktur APK',
+    'configuration': 'Konfigurasi defensif',
+    'validation': 'Rencana validasi',
+  };
+
+  /// Optional model explanation on one fixed topic (not arbitrary prompts).
+  Future<Map<String, dynamic>> explain(String id, {String topic = 'overview'}) {
+    if (!explanationTopics.containsKey(topic)) {
+      throw const FormatException('Topik AI tidak didukung.');
+    }
+    final suffix = topic == 'overview' ? '' : '/$topic';
+    return _request('POST', 'jobs/${_validateId(id)}/explain$suffix');
+  }
 
   /// Explicitly remove a completed or queued report on the server.
   Future<Map<String, dynamic>> remove(String id) =>

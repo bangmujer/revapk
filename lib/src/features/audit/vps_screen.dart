@@ -19,7 +19,10 @@ class _VpsScreenState extends State<VpsScreen> {
   final _token = TextEditingController();
   VpsClient? _client;
   bool _busy = false;
-  String? _id, _status, _error, _explanation;
+  String? _id, _status, _error;
+  String _topic = 'overview';
+  List<String> _topics = const ['overview'];
+  final Map<String, String> _explanations = {};
   Map<String, dynamic>? _report;
   bool _aiAvailable = false;
 
@@ -70,7 +73,11 @@ class _VpsScreenState extends State<VpsScreen> {
         _aiAvailable = capabilities['explain'] == true;
         _status = 'Mengunggah…';
         _report = null;
-        _explanation = null;
+        _explanations.clear();
+        final offered = capabilities['explainTopics'];
+        _topics = [for (final topic in VpsClient.explanationTopics.keys)
+          if (topic == 'overview' || (offered is List && offered.contains(topic))) topic];
+        _topic = 'overview';
         _id = null;
       });
       final job = await _client!.upload(widget.path);
@@ -117,6 +124,16 @@ class _VpsScreenState extends State<VpsScreen> {
       if (_busy) const LinearProgressIndicator(),
       if (_status != null) Text('Status: $_status'),
       if (_error != null) Text(_error!, style: const TextStyle(color: Colors.redAccent)),
+      if (_status == 'complete' && _aiAvailable) ...[
+        const SizedBox(height: 8),
+        Text('AI Assistant', style: Theme.of(context).textTheme.titleLarge),
+        DropdownButton<String>(
+          value: _topic, isExpanded: true,
+          items: _topics.map((topic) => DropdownMenuItem(value: topic, child: Text(VpsClient.explanationTopics[topic]!))).toList(),
+          onChanged: _busy ? null : (topic) { if (topic != null) setState(() => _topic = topic); },
+        ),
+        const Text('Pilih topik. Hanya ringkasan agregat dikirim ke provider setelah konfirmasi.'),
+      ],
       if (_id != null) Wrap(spacing: 8, children: [
         OutlinedButton(onPressed: _busy ? null : () => _perform(() async {
           final job = await _client!.status(_id!);
@@ -124,24 +141,28 @@ class _VpsScreenState extends State<VpsScreen> {
         }), child: const Text('Refresh')),
         if (_status == 'complete' && _aiAvailable)
           OutlinedButton(onPressed: _busy ? null : () async {
-            if (!await _confirm('Minta penjelasan AI?',
+            final topic = _topic;
+            if (!await _confirm('Minta penjelasan AI: ${VpsClient.explanationTopics[topic]}?',
               'Hanya jumlah temuan, flag, SDK, jenis framework dan skor agregat dikirim ke provider yang dikonfigurasi operator. File, kode, nilai secret dan nama package tidak dikirim.')) return;
             if (!mounted) return;
             await _perform(() async {
-              final result = await _client!.explain(_id!);
-              if (mounted) setState(() => _explanation = result['explanation']?.toString());
+              final result = await _client!.explain(_id!, topic: topic);
+              if (mounted) setState(() => _explanations[topic] = result['explanation']?.toString() ?? 'Tidak ada hasil.');
             });
           }, child: const Text('Jelaskan dengan AI')),
         OutlinedButton(onPressed: _busy || _status == 'running' ? null : () => _perform(() async {
           await _client!.remove(_id!);
           if (mounted) setState(() {
-            _id = null; _status = 'Dihapus'; _report = null; _explanation = null;
+            _id = null; _status = 'Dihapus'; _report = null; _explanations.clear();
           });
         }), child: const Text('Hapus job server')),
       ]),
-      if (_explanation != null) ...[
-        const SizedBox(height: 16), const Text('Penjelasan AI — bukan verifikasi runtime'),
-        SelectableText(_explanation!),
+      if (_explanations.isNotEmpty) ...[
+        const SizedBox(height: 16), const Text('Riwayat sesi AI — bukan verifikasi runtime'),
+        for (final explanation in _explanations.entries)
+          Card(child: ExpansionTile(title: Text(VpsClient.explanationTopics[explanation.key]!),
+            initiallyExpanded: explanation.key == _topic,
+            children: [Padding(padding: const EdgeInsets.all(12), child: SelectableText(explanation.value))])),
       ],
       if (_report != null) ...[
         const SizedBox(height: 16), const Text('Laporan statis worker'),

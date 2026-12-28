@@ -3,9 +3,12 @@ library;
 
 import 'package:flutter/material.dart';
 import '../../core/audit/apk_archive.dart';
+import '../../core/audit/asset_preview.dart';
+import 'asset_preview_screen.dart';
 
 class InventoryScreen extends StatefulWidget {
-  const InventoryScreen({super.key, required this.entries});
+  const InventoryScreen({super.key, required this.entries, required this.path});
+  final String path;
   final List<AuditEntry> entries;
 
   @override
@@ -48,7 +51,7 @@ class _InventoryScreenState extends State<InventoryScreen> {
                 .map((value) => DropdownMenuItem(value: value, child: Text(value))).toList(),
               onChanged: (value) { if (value != null) setState(() => _filter = value); },
             ),
-            Text('${items.length} entri • metadata ZIP saja'),
+            Text('${items.length} entri • tap teks/PNG yang didukung untuk preview'),
           ],
         )),
         Expanded(child: items.isEmpty
@@ -61,6 +64,9 @@ class _InventoryScreenState extends State<InventoryScreen> {
                 leading: Icon(e.isDirectory ? Icons.folder_outlined : Icons.insert_drive_file_outlined),
                 title: SelectableText(e.name),
                 subtitle: Text('${e.size} byte • CRC ${e.crc.toRadixString(16).padLeft(8, "0")}'),
+                trailing: AssetPreview.supports(e)?const Icon(Icons.visibility_outlined):null,
+                onTap: AssetPreview.supports(e)?()=>Navigator.of(context).push(
+                  MaterialPageRoute<void>(builder:(_)=>AssetPreviewScreen(path:widget.path,entry:e))):null,
               );
             },
           )),

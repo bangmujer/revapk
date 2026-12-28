@@ -69,12 +69,14 @@ test('authenticated HTTP worker queue, artifact deletion, explanation and job de
   const queue=new AuditQueue({root,maxJobs:2,audit:async path=>{
     assert.deepEqual(await readFile(path),sample);auditCalls++;return {sha256:hash,entryCount:4};
   }});
-  const server=createAuditServer({queue,token,explain:async()=>{explainCalls++;return 'Review defensive settings';}});
+  const server=createAuditServer({queue,token,explain:async(_report,topic)=>{explainCalls++;return topic==='overview'?'Review defensive settings':'Topic: '+topic;}});
   server.listen(0,'127.0.0.1');await once(server,'listening');
   const base=`http://127.0.0.1:${server.address().port}`,headers={Authorization:`Bearer ${token}`};
   try{
     assert.equal((await fetch(base+'/v1/health')).status,401);
-    assert.equal((await fetch(base+'/v1/health',{headers})).status,200);
+    const health=await fetch(base+'/v1/health',{headers});
+    assert.equal(health.status,200);
+    assert.ok((await health.json()).explainTopics.includes('compatibility'));
     const res=await fetch(base+'/v1/jobs',{method:'POST',headers:{...headers,'Content-Type':'application/vnd.android.package-archive'},body:sample});
     assert.equal(res.status,202);
     const job=await res.json();
@@ -90,6 +92,15 @@ test('authenticated HTTP worker queue, artifact deletion, explanation and job de
       assert.equal(r.status,200);assert.equal((await r.json()).explanation,'Review defensive settings');
     }
     assert.equal(explainCalls,1);
+    for(let i=0;i<2;i++){
+      const topic=await fetch(base+'/v1/jobs/'+job.id+'/explain/compatibility',{method:'POST',headers,body:''});
+      assert.equal(topic.status,200);
+      assert.equal((await topic.json()).explanation,'Topic: compatibility');
+    }
+    assert.equal(explainCalls,2);
+    const invalid=await fetch(base+'/v1/jobs/'+job.id+'/explain/arbitrary',{method:'POST',headers,body:''});
+    assert.equal(invalid.status,400);
+    assert.equal(explainCalls,2);
     const del=await fetch(base+'/v1/jobs/'+job.id,{method:'DELETE',headers});
     assert.equal(del.status,200);
     assert.equal((await fetch(base+'/v1/jobs/'+job.id,{headers})).status,404);
@@ -98,13 +109,17 @@ test('authenticated HTTP worker queue, artifact deletion, explanation and job de
 
 test('AI payload excludes filename, package, raw evidence and credentials',async()=>{
   const report={file:'private.apk',sha256:hash,manifest:{package:'sensitive.example',permissions:['PRIVATE']},
-    protectionLayers:[{name:'SSL pinning',score:60,evidence:['secret-test-value']}],frameworks:['Flutter','private']};
+    protectionLayers:[{name:'SSL pinning',score:60,evidence:['secret-test-value']}],frameworks:['Flutter','private'],extended:{dexStructure:{'private-dex':{classes:['Lprivate;'],methodIdReferences:{'Lprivate;':['secretMethod']},publicApiCategories:{Crypto:2,private:99}}}}};
   const summary=JSON.stringify(safeSummary(report));
-  for(const secret of ['private.apk','sensitive.example','PRIVATE','secret-test-value',hash]) assert.ok(!summary.includes(secret));
+  for(const secret of ['private.apk','sensitive.example','PRIVATE','secret-test-value',hash,'private-dex','Lprivate;','secretMethod']) assert.ok(!summary.includes(secret));
+  assert.equal(safeSummary(report).publicApiCategoryCounts.Crypto,2);
+  assert.equal(safeSummary(report).dexClassCount,1);
   const fn=modelExplainer({endpoint:'https://example.invalid/chat',model:'fixture-model',key:'provider-key',
     fetchImpl:async(_,options)=>{
       assert.ok(!options.body.includes('private.apk'));assert.ok(!options.body.includes('provider-key'));
       return new Response(JSON.stringify({choices:[{message:{content:'Test explanation'}}]}));
     }});
   assert.equal(await fn(report),'Test explanation');
+  assert.equal(await fn(report,'validation'),'Test explanation');
+  await assert.rejects(fn(report,'arbitrary'),/Unsupported/);
 });

@@ -1,6 +1,6 @@
 # Status implementasi roadmap RevAPK
 
-**Unreleased toolkit and validation preview.** Tag/release tetap v0.1.0; tidak ada klaim
+**Unreleased source editing and deeper analysis preview.** Tag/release tetap v0.1.0; tidak ada klaim
 v2.2.0 selesai. Milestone di README/FEATURES/CHANGELOG adalah scope historis
 yang disetujui. Hasil preview perlu lulus Flutter analyze, unit tests dan
 build Android/iOS sebelum merge/rilis.
@@ -10,21 +10,42 @@ build Android/iOS sebelum merge/rilis.
 | Roadmap | Sudah tersedia dalam perubahan source | Belum selesai / batas |
 | --- | --- | --- |
 | v0.2.0 | AXML metadata, SDK/ABI, permission/library, diff ZIP; desktop apktool/jadx decode/rebuild/align/sign/verify; decoded SDK editor (CLI/Tk), AAB to universal APK with bundletool; local export of visible debuggable installed apps (base and splits separately) | General manifest GUI/re-encode on mobile, on-device smali engine, general installed-app export, arbitrary split merging, clone/slim; actual external-tool integration pending |
-| v0.3.0 | Native inventory/ELF header, search/filter APK entries, sequential mobile batch static audit with JSON export; logs and HTML/JSON/PDF; authenticated VPS queue; desktop own-keystore signing, plain resource variants via CLI/Tk and batch resource variants | Full resource and Smali editors, v4 signing sidecar, runtime instrumentation, arbitrary batch mutation, server deployment and AI porting |
-| v0.4.0 | SHA-256 comparison, certificate verification via apksigner, class annotations from supplied R8 mapping; local full decode/rebuild toolchain, resource theme profile variants | Ghidra, sandbox, official publisher certificate verification, theme/translation injection, AI automation |
-| v0.5.0 | Framework markers, DEX header and class/method-ID inventory, reusable resource profiles, decoded project SHA-256 file diff | Framework-specific decompile, Gradle reconstruction, profile automation, project sharing |
-| v0.6.0 | Text decode chain with explicit local CSV/TXT export, Base32/HTML/quoted-printable/gzip/JWT, protobuf wire structure, JS listing, redacted credential indicator counts | Full decoded JS/asset viewer, schema-based protobuf, execution of decrypt routines, security code flow |
-| v0.7.0 | Static framework/SDK, config scoring, crypto public API reference categories, configurable opt-in aggregate AI explanation | Full AI assistant, crypto flow and actual runtime validation, per-code chat and patch advisor |
-| v0.8.0 | Manifest components, DEX class/method ID references, static direct Smali invoke sites and method declarations, class names from supplied mapping; logs and optional aggregate explanation | Virtual dispatch/reflection/full call graph, AI source analysis, verified crash fix loop and autonomous agent |
+| v0.3.0 | Native inventory/ELF header, search/filter APK entries, sequential mobile batch static audit with JSON export; logs and HTML/JSON/PDF; authenticated VPS queue; desktop own-keystore signing, plain resource variants via CLI/Tk and batch resource variants | Manual decoded Smali/XML/PNG editor (CLI/Tk) is now available; full visual/mobile editors, v4 signing sidecar, runtime instrumentation, arbitrary batch mutation, server deployment and AI porting |
+| v0.4.0 | SHA-256 comparison, certificate verification via apksigner, class annotations from supplied R8 mapping; local full decode/rebuild toolchain, resource theme profile variants | ELF section/symbol/dependency analysis and optional Ghidra wrapper (real Ghidra not tested); sandbox, official publisher certificate verification, theme/translation injection, AI automation |
+| v0.5.0 | Framework markers, DEX header and class/method-ID inventory, reusable resource profiles, decoded project SHA-256 file diff | Framework-specific decompile, Gradle reconstruction, profile automation, shared online collaboration (offline integrity-checked ZIP project export/import available) |
+| v0.6.0 | Text decode chain with explicit local CSV/TXT export, Base32/HTML/quoted-printable/gzip/JWT, protobuf wire structure, JS listing, redacted credential indicator counts | Multi-layer JS analysis (bounded text and PNG preview available), schema-based protobuf, execution of decrypt routines, security code flow |
+| v0.7.0 | Static framework/SDK, config scoring, crypto public API reference categories, configurable opt-in aggregate AI explanations by five audit topics | Full AI assistant, crypto flow and actual runtime validation, per-code chat and patch advisor |
+| v0.8.0 | Manifest components, DEX class/method ID references, static direct Smali invoke sites and method declarations, class names from supplied mapping; static per-method CFG/DOT, local crash triage, logs and optional aggregate explanations | Virtual dispatch/reflection/full call graph, AI source analysis, verified crash fix loop and autonomous agent |
 | v0.9.0 | CLI, HTML dashboard, local hash backup library, VPS job API | Public/multi-tenant dashboard, update automation, team collaboration |
 | v1.0.0 | Automatic original backup and SHA-256 restore copy; opt-in desktop smoke-test orchestration on disposable emulator for a signed debug build (mock tests only) | Real emulator acceptance test, debugger, OCR/media workflows, sync |
-| v1.1.0 | Packer filename indicators, native ELF and DEX metadata; static direct invoke cross-references and labelled branch references | Dynamic instrumentation, complete XREF/CFG and runtime resolution |
+| v1.1.0 | Packer filename indicators, native ELF and DEX metadata; static direct invoke cross-references and labelled branch references | Dynamic instrumentation, interprocedural/complete XREF and runtime resolution (intraprocedural CFG available) |
 | v2.0.0 | Static evidence foundation and local developer toolchain | Runtime/heap/symbolic engines; no anti-reverse bypass |
 | v2.1.0 | Imported-log first-minute timeline and comparison, static credential count indicators | Live behavior sandbox/fuzzing and other runtime engines; no key dump |
-| v2.2.0 | Visual six-layer map, static evidence, extra reference tables, validation advice, local per-hash manual validation checklist | Actual runtime/backend verification; no chained/per-layer security-control bypass |
+| v2.2.0 | Visual six-layer map, static evidence, extra reference tables, validation advice, local per-hash manual validation checklist, structured crash triage | Actual runtime/backend verification; no chained/per-layer security-control bypass |
 
 
-## Toolkit preview acceptance status
+## Source editing and deeper analysis acceptance status
+
+- Manual source editor opens selected decoded Smali, UI XML or PNG, verifies the
+  expected original SHA-256, provides a text diff/metadata preview and creates
+  a separate variant without modifying its input. CLI tests use synthetic
+  projects; Tk GUI requires a desktop display.
+- Local static Smali CFG includes conditional, unconditional, switch,
+  fallthrough and conservative exception edges; missing targets are reported.
+  It is intraprocedural, not a complete runtime call graph.
+- Portable ZIP projects preserve original APK and decoded/source trees and
+  validate per-file hashes and paths on import. Archives may contain private
+  source; hashes verify integrity, not authorship. No automatic upload.
+- Native ELF analysis is tested with a compiled fixture. Optional Ghidra
+  wrapper is mock-tested; a trusted configured Ghidra installation is required.
+- Mobile bounded text/JS/PNG preview does not execute scripts or HTML, and
+  masks known credential patterns. Crash triage provides local rule-based
+  guidance, not a proven fix. Flutter tests and build are required.
+- Private worker provides five opt-in AI topic explanations and caches per
+  job/topic. Provider payload tests use a mock; real provider and VPS are not
+  configured or deployed.
+
+## Earlier toolkit preview acceptance status
 
 - Python SDK variant, resource/batch resource variant, static Smali map, hash diff and AAB
   wrapper have synthetic tests; external bundletool/apktool and Tk GUI need
@@ -60,7 +81,7 @@ build Android/iOS sebelum merge/rilis.
   cleartext, backup, install-package permission), capped 100; not a malware
   verdict, exploitability assessment, or full security audit.
 - Log comparison is over the first 60 seconds of the supplied timestamped
-  log, not necessarily first app launch. No AI or monitoring is invoked.
+  log, not necessarily first app launch. No AI or monitoring is invoked by local log comparison or crash triage.
 - Restore creates a separate hash-verified copy, never overwrites the source.
 - Native ZIP extraction uses an empty unique workspace, canonical path
   checks and 1 GiB expanded limit. Native on-device output is still unsigned;

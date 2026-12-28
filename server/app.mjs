@@ -1,6 +1,7 @@
 // Authenticated API; binds loopback by default. TLS required at reverse proxy.
 import { createServer } from 'node:http';
 import { timingSafeEqual } from 'node:crypto';
+import { topicNames } from './explain.mjs';
 
 const tokenPattern=/^[A-Za-z0-9._~-]{32,256}$/;
 function authorized(header,token) {
@@ -27,7 +28,7 @@ export function createAuditServer({queue,token,explain=null}) {
     try {
       const url=new URL(req.url,'http://localhost');
       if(req.method==='GET' && url.pathname==='/v1/health') {
-        reply(res,200,{status:'ok',audit:true,explain:!!explain,maxBytes:queue.maxBytes}); return;
+        reply(res,200,{status:'ok',audit:true,explain:!!explain,explainTopics:explain?topicNames:[],maxBytes:queue.maxBytes}); return;
       }
       if(req.method==='POST' && url.pathname==='/v1/jobs') {
         if(req.headers['content-type']!=='application/vnd.android.package-archive') {
@@ -39,16 +40,19 @@ export function createAuditServer({queue,token,explain=null}) {
         const job=await queue.accept(req,Number(req.headers['content-length']));
         reply(res,202,job); return;
       }
-      const match=/^\/v1\/jobs\/([a-f0-9-]{36})(\/explain)?$/.exec(url.pathname);
+      const match=/^\/v1\/jobs\/([a-f0-9-]{36})(\/explain(?:\/([a-z-]+))?)?$/.exec(url.pathname);
       if(!match) { req.resume(); reply(res,404,{error:'Not found'}); return; }
-      const [,id,action]=match;
+      const [,id,action,requestedTopic]=match;
+      const topic=requestedTopic??'overview';
+      const cacheKey=id+'|'+topic;
+      if(action&&!topicNames.includes(topic)){req.resume();reply(res,400,{error:'Unsupported explanation topic'});return;}
       await queue.sweep();
-      for(const key of explanations.keys()) if(!queue.get(key)) explanations.delete(key);
+      for(const key of explanations.keys()) if(!queue.get(key.split('|')[0])) explanations.delete(key);
       const job=queue.get(id);
       if(!job) { reply(res,404,{error:'Job not found'}); return; }
       if(req.method==='GET'&&!action) { reply(res,200,job); return; }
       if(req.method==='DELETE'&&!action) {
-        await queue.remove(id); explanations.delete(id); reply(res,200,{deleted:true}); return;
+        await queue.remove(id); for(const key of explanations.keys())if(key.startsWith(id+'|'))explanations.delete(key); reply(res,200,{deleted:true}); return;
       }
       if(req.method==='POST'&&action) {
         // Explicit action, no arbitrary prompt or source input.
@@ -57,14 +61,14 @@ export function createAuditServer({queue,token,explain=null}) {
         }
         if(!explain) { reply(res,503,{error:'AI provider not configured'}); return; }
         if(job.status!=='complete') { reply(res,409,{error:'Audit not complete'}); return; }
-        if(explanations.has(id)) { reply(res,200,{explanation:explanations.get(id)}); return; }
+        if(explanations.has(cacheKey)) { reply(res,200,{explanation:explanations.get(cacheKey),topic}); return; }
         if(explaining.size>=1) { reply(res,429,{error:'Explanation in progress'}); return; }
-        explaining.add(id);
+        explaining.add(cacheKey);
         try {
-          const output=await explain(job.result);
-          if(queue.get(id)) explanations.set(id,output);
-          reply(res,200,{explanation:output});
-        } finally { explaining.delete(id); }
+          const output=await explain(job.result,topic);
+          if(queue.get(id)) explanations.set(cacheKey,output);
+          reply(res,200,{explanation:output,topic});
+        } finally { explaining.delete(cacheKey); }
         return;
       }
       req.resume(); reply(res,405,{error:'Method not allowed'});

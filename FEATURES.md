@@ -12,6 +12,12 @@ universal conversion via external bundletool, mock-tested emulator smoke
 orchestration, mobile batch audit, ZIP inventory search and manual per-hash
 validation notes. Real-tool/runtime integration remains an acceptance gate.
 
+Deeper analysis preview: manual decoded Smali/UI XML/PNG edits with hash checks
+and independent variants, static CFG JSON/DOT, offline portable ZIP projects,
+ELF symbol/dependency inspection, optional Ghidra adapter, bounded mobile
+JS/text/PNG preview, rule-based crash triage and five opt-in AI audit topics.
+Real Ghidra, GUI/device and deployed AI integration remain unverified.
+
 ## Released v0.1.0 baseline
 
 Only features verified in the v0.1.0 source are listed here.

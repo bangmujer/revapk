@@ -82,7 +82,7 @@ class _AuditScreenState extends State<AuditScreen> {
                 MaterialPageRoute<void>(builder: (_) => ValidationScreen(report: report)))),
             OutlinedButton.icon(icon: const Icon(Icons.folder_open),
               label: const Text('Jelajah isi APK'), onPressed: () => Navigator.of(context).push(
-                MaterialPageRoute<void>(builder: (_) => InventoryScreen(entries: report.entries)))),
+                MaterialPageRoute<void>(builder: (_) => InventoryScreen(entries: report.entries, path: widget.path)))),
             OutlinedButton.icon(icon: const Icon(Icons.compare_arrows),
               label: const Text('Diff APK'), onPressed: _busy ? null : () => _run(_compare)),
             OutlinedButton.icon(icon: const Icon(Icons.backup_outlined),
@@ -99,7 +99,7 @@ class _AuditScreenState extends State<AuditScreen> {
                 MaterialPageRoute<void>(builder: (_) => const DecodeScreen()))),
             OutlinedButton.icon(icon: const Icon(Icons.monitor_heart_outlined),
               label: const Text('Diagnostik log'), onPressed: () => Navigator.of(context).push(
-                MaterialPageRoute<void>(builder: (_) => const LogScreen()))),
+                MaterialPageRoute<void>(builder: (_) => LogScreen(packageHint: report.manifest?.packageName)))),
           ]),
           if (_busy) const LinearProgressIndicator(),
           if (_result != null) Padding(padding: const EdgeInsets.symmetric(vertical: 12),

@@ -48,7 +48,7 @@ SDK, booleans, framework names, counts and layer scores. Filename, package,
 SHA-256, source, raw log, credential values and evidence strings are excluded.
 The result is a non-executing explanation, not a patch or runtime finding.
 No model is bundled and provider availability/compatibility is deployment-
-dependent. An explanation is cached per job to limit repeated paid calls.
+dependent. An explanation is cached per job and topic to limit repeated paid calls. Topics: overview, compatibility, structure, configuration and validation. The DEX structure counts and public API category counts are also allowlisted; no source or raw identifiers are sent.
 
 ## API
 
@@ -60,6 +60,7 @@ All routes require `Authorization: Bearer <REVAPK_TOKEN>`.
 | POST | /v1/jobs | Raw APK, Content-Length and APK MIME required |
 | GET | /v1/jobs/:id | Status/result |
 | POST | /v1/jobs/:id/explain | Optional aggregate model explanation (empty body) |
+| POST | /v1/jobs/:id/explain/:topic | Optional explanation for a fixed topic (empty body) |
 | DELETE | /v1/jobs/:id | Delete queued/completed report |
 
 Testing: `node --test companion/test/*.test.mjs`.

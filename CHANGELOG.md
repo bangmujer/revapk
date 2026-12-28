@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased — source editing and deeper analysis preview
+
+- Manual decoded Smali, UI resource XML and PNG editing with expected-hash checks, diff preview and independent variants (CLI/Tk).
+- Intraprocedural Smali CFG with JSON/DOT, branch/switch/exception edges; offline portable project ZIP with integrity verification.
+- ELF symbols, dependencies and optional local Ghidra report adapter. Actual Ghidra integration remains unverified.
+- Bounded mobile JS/text/PNG asset preview, local crash triage and five opt-in AI audit topics.
+- No release version bump; external-tool and device acceptance gates still apply.
+
 ## Unreleased — toolkit and validation preview
 
 - Desktop numeric SDK/manifest variants with original-project preservation, optional Tk project GUI, class-level R8 mapping annotations, direct Smali invoke/branch references and decoded project hash diff.

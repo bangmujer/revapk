@@ -139,3 +139,38 @@ python3 companion/batch_profiles.py profile.json project-a project-b --output va
 All projects are prevalidated; variants are staged as a group. Source projects
 are never overwritten. Batch supports only the same plain-resource allowlist,
 not arbitrary executable patch scripts.
+
+
+### Manual editing, CFG and portable projects
+
+Work on a decoded project you own. Use a separate replacement file with
+your chosen changes, and copy the expected hash from the open result.
+Omitting --output previews only; variants never overwrite the original.
+
+```sh
+python3 companion/source_editor.py list new-project
+python3 companion/source_editor.py open new-project smali/com/example/Main.smali
+python3 companion/source_editor.py edit new-project smali/com/example/Main.smali replacement.smali --expect EXPECTED_SHA256
+python3 companion/source_editor_gui.py
+python3 companion/cfg.py new-project smali/com/example/Main.smali 'example()V' --dot
+python3 companion/portable_project.py export new-project project.zip
+python3 companion/portable_project.py import project.zip imported-project
+```
+
+For edits add `--output new-variant` after reviewing the preview. UI resource
+XML and PNG are also supported. This is manual editing, not automated patches.
+Portable files contain private APK/source material; only share intentionally.
+Per-file SHA-256 verifies integrity, not the sender's identity.
+
+### Native static analysis
+
+```sh
+python3 companion/native_analysis.py elf /path/to/owned/libexample.so
+export REVAPK_GHIDRA_HEADLESS=/absolute/path/to/ghidra/support/analyzeHeadless
+python3 companion/native_analysis.py ghidra /path/to/owned/libexample.so native-report.json --functions 10
+```
+
+ELF32/64 parsing is bounded. The optional Ghidra report requires a locally
+installed trusted Ghidra and analyzes a selected ELF without executing it.
+The Ghidra adapter is mock-tested, not verified against an actual installation.
+Use an isolated non-root environment for third-party analysis tools.

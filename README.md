@@ -46,6 +46,15 @@ See [IMPLEMENTATION_STATUS.md](IMPLEMENTATION_STATUS.md) for the actual
 coverage and dependencies across v0.2.0–v2.2.0. The main roadmap below remains
 as approved historical scope, not a release claim.
 
+### Source editing and deeper analysis preview
+
+- Desktop manual decoded Smali/UI XML/PNG edits with hash-checked variants,
+  diff preview and offline project ZIP import/export.
+- Static per-method Smali CFG (JSON/DOT), ELF symbols/dependencies and optional
+  local Ghidra report adapter; real Ghidra integration not yet verified.
+- Mobile bounded text/JS/PNG preview and local crash triage.
+- Opt-in aggregate AI audit topics on the private worker, cached per topic.
+
 ### Toolkit and validation preview
 
 New source on the preview branch: local desktop SDK variants and editor GUI,
