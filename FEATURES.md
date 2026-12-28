@@ -6,6 +6,12 @@ Open Proyek → Audit APK & Protection Map. Available in source: static manifest
 
 Extended preview: local desktop apktool/jadx toolchain, rebuild using zipalign and user-owned apksigner keystore, signature verification, authenticated VPS audit queue, session-only client token, optional aggregate AI explanation, PDF export, backup library, DEX/ELF inventory, fully redacted credential indicators, Base32/HTML/quoted-printable/gzip/JWT and protobuf wire decoder.
 
+The toolkit preview additionally provides local SDK variants (desktop CLI/Tk),
+decoded project hash diff, bounded static Smali invoke/branch maps, AAB
+universal conversion via external bundletool, mock-tested emulator smoke
+orchestration, mobile batch audit, ZIP inventory search and manual per-hash
+validation notes. Real-tool/runtime integration remains an acceptance gate.
+
 ## Released v0.1.0 baseline
 
 Only features verified in the v0.1.0 source are listed here.

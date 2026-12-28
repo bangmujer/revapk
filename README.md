@@ -46,6 +46,15 @@ See [IMPLEMENTATION_STATUS.md](IMPLEMENTATION_STATUS.md) for the actual
 coverage and dependencies across v0.2.0–v2.2.0. The main roadmap below remains
 as approved historical scope, not a release claim.
 
+### Toolkit and validation preview
+
+New source on the preview branch: local desktop SDK variants and editor GUI,
+decoded project hash diff, Smali direct invocation and branch-reference map,
+AAB universal APK conversion with local tools, and disposable-emulator smoke
+test orchestration. The Flutter app adds batch audit, searchable APK inventory,
+and a per-hash manual validation checklist. See [companion instructions](companion/README.md)
+and [implementation status](IMPLEMENTATION_STATUS.md) for exact limits.
+
 ## What v0.1.0 actually does (released baseline)
 
 - Pick an `.apk` file and show real info: file name, size, SHA-256, package name, version name/code (via Android `PackageManager`).

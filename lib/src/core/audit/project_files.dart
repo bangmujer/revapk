@@ -61,6 +61,17 @@ class ProjectFiles {
     }
   }
 
+  /// Export a compact batch audit into a fresh local directory.
+  static Future<String> exportBatch(Map<String, Object> report) async {
+    final root = await getApplicationDocumentsDirectory();
+    final base = Directory('${root.path}/RevAPK/reports');
+    await base.create(recursive: true);
+    final dir = await base.createTemp('batch-');
+    final file = File('${dir.path}/batch.json');
+    await file.writeAsString(const JsonEncoder.withIndent('  ').convert(report));
+    return file.path;
+  }
+
   /// Write JSON, HTML and PDF audit reports containing escaped static facts.
   static Future<String> export(AuditReport report) async {
     final root = await getApplicationDocumentsDirectory();

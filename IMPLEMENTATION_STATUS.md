@@ -1,6 +1,6 @@
 # Status implementasi roadmap RevAPK
 
-**Unreleased extended roadmap preview.** Tag/release tetap v0.1.0; tidak ada klaim
+**Unreleased toolkit and validation preview.** Tag/release tetap v0.1.0; tidak ada klaim
 v2.2.0 selesai. Milestone di README/FEATURES/CHANGELOG adalah scope historis
 yang disetujui. Hasil preview perlu lulus Flutter analyze, unit tests dan
 build Android/iOS sebelum merge/rilis.
@@ -9,20 +9,35 @@ build Android/iOS sebelum merge/rilis.
 
 | Roadmap | Sudah tersedia dalam perubahan source | Belum selesai / batas |
 | --- | --- | --- |
-| v0.2.0 | AXML metadata, SDK/ABI, permission/library, diff ZIP; desktop apktool/jadx decode/rebuild/align/sign/verify (external tools required) | AXML GUI editor/re-encode, on-device smali engine, installed-app export, split/AAB, clone/slim |
-| v0.3.0 | Native inventory/ELF header, configuration risk, logs, HTML/JSON/PDF; authenticated VPS audit queue; desktop own-keystore signing and declarative plain resource variants | Full resource editor, v4 signing sidecar, runtime instrumentation, batch mutation, server deployment and AI porting |
-| v0.4.0 | SHA-256 comparison, actual certificate verification via apksigner; local full decode/rebuild toolchain, resource theme profile variants | Ghidra, sandbox, official publisher certificate verification, theme/translation injection, AI automation |
-| v0.5.0 | Framework markers, DEX header and class/method-ID inventory, reusable resource profiles | Framework-specific decompile, Gradle reconstruction, profile automation, project sharing |
+| v0.2.0 | AXML metadata, SDK/ABI, permission/library, diff ZIP; desktop apktool/jadx decode/rebuild/align/sign/verify; decoded SDK editor (CLI/Tk), AAB to universal APK with bundletool | General manifest GUI/re-encode on mobile, on-device smali engine, installed-app export, arbitrary split merging, clone/slim; actual external-tool integration pending |
+| v0.3.0 | Native inventory/ELF header, search/filter APK entries, sequential mobile batch static audit with JSON export; logs and HTML/JSON/PDF; authenticated VPS queue; desktop own-keystore signing, plain resource variants via CLI/Tk and batch resource variants | Full resource and Smali editors, v4 signing sidecar, runtime instrumentation, arbitrary batch mutation, server deployment and AI porting |
+| v0.4.0 | SHA-256 comparison, certificate verification via apksigner, class annotations from supplied R8 mapping; local full decode/rebuild toolchain, resource theme profile variants | Ghidra, sandbox, official publisher certificate verification, theme/translation injection, AI automation |
+| v0.5.0 | Framework markers, DEX header and class/method-ID inventory, reusable resource profiles, decoded project SHA-256 file diff | Framework-specific decompile, Gradle reconstruction, profile automation, project sharing |
 | v0.6.0 | Text decode chain, Base32/HTML/quoted-printable/gzip/JWT, protobuf wire structure, JS listing, redacted credential indicator counts | Full decoded JS/asset viewer, schema-based protobuf, execution of decrypt routines, security code flow |
 | v0.7.0 | Static framework/SDK, config scoring, crypto public API reference categories, configurable opt-in aggregate AI explanation | Full AI assistant, crypto flow and actual runtime validation, per-code chat and patch advisor |
-| v0.8.0 | Manifest components, DEX class/method ID references, logs and optional aggregate explanation | True call graph, AI source analysis, verified crash fix loop and autonomous agent |
+| v0.8.0 | Manifest components, DEX class/method ID references, static direct Smali invoke sites and method declarations, class names from supplied mapping; logs and optional aggregate explanation | Virtual dispatch/reflection/full call graph, AI source analysis, verified crash fix loop and autonomous agent |
 | v0.9.0 | CLI, HTML dashboard, local hash backup library, VPS job API | Public/multi-tenant dashboard, update automation, team collaboration |
-| v1.0.0 | Automatic original backup and SHA-256 restore copy | Install/launch smoke test, debugger, OCR/media workflows, sync |
-| v1.1.0 | Packer filename indicators, native ELF and DEX metadata | Dynamic instrumentation, XREF/CFG |
+| v1.0.0 | Automatic original backup and SHA-256 restore copy; opt-in desktop smoke-test orchestration on disposable emulator for a signed debug build (mock tests only) | Real emulator acceptance test, debugger, OCR/media workflows, sync |
+| v1.1.0 | Packer filename indicators, native ELF and DEX metadata; static direct invoke cross-references and labelled branch references | Dynamic instrumentation, complete XREF/CFG and runtime resolution |
 | v2.0.0 | Static evidence foundation and local developer toolchain | Runtime/heap/symbolic engines; no anti-reverse bypass |
 | v2.1.0 | Imported-log first-minute timeline and comparison, static credential count indicators | Live behavior sandbox/fuzzing and other runtime engines; no key dump |
-| v2.2.0 | Visual six-layer map, static evidence, extra reference tables and validation advice | Runtime/backend verification; no chained/per-layer security-control bypass |
+| v2.2.0 | Visual six-layer map, static evidence, extra reference tables, validation advice, local per-hash manual validation checklist | Actual runtime/backend verification; no chained/per-layer security-control bypass |
 
+
+## Toolkit preview acceptance status
+
+- Python SDK variant, resource/batch resource variant, static Smali map, hash diff and AAB
+  wrapper have synthetic tests; external bundletool/apktool and Tk GUI need
+  real-machine verification. AAB conversion accepts only an owned original
+  bundle with an operator-provided key; arbitrary split merging is not enabled.
+- Node smoke-test orchestration is covered by mock tests. It requires a
+  disposable Android emulator and signed debug build and does not run until
+  explicitly invoked. Not a full behavior sandbox.
+- Mobile batch scanning, ZIP inventory and per-hash manual validation checklist
+  have source implementation; Flutter analysis/tests and Android/iOS builds
+  must pass for the current commit.
+- Manual validation outcomes are user-recorded, not RevAPK-proven. No secret
+  dumping, automated security-control bypass or untrusted code execution.
 
 ## Safety and correctness
 

@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased — toolkit and validation preview
+
+- Desktop numeric SDK/manifest variants with original-project preservation, optional Tk project GUI, class-level R8 mapping annotations, direct Smali invoke/branch references and decoded project hash diff.
+- Owned AAB conversion to a signed universal APK using local bundletool and apksigner; no arbitrary split merge.
+- Explicit disposable-emulator smoke-test orchestration for developer-owned debug builds (mock tests, not real-device verification).
+- Mobile batch static audit and JSON export, searchable archive inventory, per-hash manual Protection Map validation checklist.
+- Still a preview; not a claim that all roadmap milestones are complete.
+
 ## Unreleased — extended roadmap preview
 
 - Add local companion decode/rebuild/align/sign/verify with external trusted

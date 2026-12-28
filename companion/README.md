@@ -67,3 +67,75 @@ python3 companion/resources.py new-project profile.json --output themed-variant
 Dry run is default; output is a new variant project that can be rebuilt by
 the local toolchain. Old project is the rollback. No images/layout/styles
 editor or live theme preview yet.
+
+### SDK/manifest variants and static structure
+
+```sh
+python3 companion/project_tools.py sdk new-project --min 26 --target 35
+python3 companion/project_tools.py sdk new-project --target 35 --output sdk-variant
+python3 companion/project_tools.py structure new-project --mapping my-own-mapping.txt
+python3 companion/project_tools.py diff new-project sdk-variant
+python3 companion/editor_gui.py
+```
+
+SDK editing understands the normal numeric `sdkInfo` block in apktool.yml
+and keeps an existing manifest uses-sdk in sync. It rejects inconsistent or
+unsupported formats and targetSdk decreases. It does not edit exported
+components, permissions, security controls, or convert native ABIs. The
+optional Tk desktop GUI exposes SDK and resource dry runs/variants, structure
+and hash diff without executing application code. Python with Tk is needed;
+GUI rendering has not been tested in headless CI.
+
+The structure command maps declared methods, direct invoke instruction sites,
+branch labels and resolved target lines from bounded decoded Smali files.
+An optional supplied ProGuard/R8 mapping annotates original class names without
+rewriting code. Virtual dispatch, reflection, exception edges, full CFG and
+runtime call tracing are not implemented.
+
+### Android App Bundle
+
+Configure an installed, trusted bundletool wrapper and apksigner:
+```sh
+export REVAPK_BUNDLETOOL=/absolute/path/to/bundletool
+export REVAPK_APKSIGNER=/absolute/path/to/apksigner
+python3 companion/bundles.py inspect my-app.aab
+read -rs REVAPK_KS_PASS; export REVAPK_KS_PASS
+python3 companion/bundles.py convert my-app.aab universal.apk own.jks my-alias
+unset REVAPK_KS_PASS REVAPK_KEY_PASS
+```
+
+Bundletool creates a universal APK with your own signing key. Temporary
+password files are owner-only and removed; no password in arguments or report.
+The resulting APK is verified before writing to a new output. This does not
+merge arbitrary APK splits or include non-fused feature modules. The process
+is unit-tested with synthetic archives and mocked tool invocations; real
+bundletool compatibility must be verified on a configured machine.
+
+### Developer-owned emulator smoke test
+
+Use only an empty, disposable, isolated Android emulator with no personal
+data or accounts. The command requires a signed debuggable build, an explicit
+package and activity, and an exact emulator serial:
+
+```sh
+export REVAPK_ADB=/absolute/path/to/adb
+export REVAPK_AAPT=/absolute/path/to/aapt
+export REVAPK_APKSIGNER=/absolute/path/to/apksigner
+node companion/revapk.mjs smoke my-debug.apk emulator-5554 com.example.test .MainActivity --disposable-emulator
+```
+
+Checks signature, APK package and debuggable status; refuses physical devices
+and installed packages. Installs, launches, checks for a process, then removes
+the newly installed test package. No root, hooks or data extraction. This is
+an immediate smoke test, not a full sandbox or a guarantee of stability.
+Mock orchestration tests cover success, failure/cleanup and occupied devices.
+A real emulator has not been connected for this preview.
+
+Apply an existing resource profile to up to 20 decoded projects:
+```sh
+python3 companion/batch_profiles.py profile.json project-a project-b
+python3 companion/batch_profiles.py profile.json project-a project-b --output variants
+```
+All projects are prevalidated; variants are staged as a group. Source projects
+are never overwritten. Batch supports only the same plain-resource allowlist,
+not arbitrary executable patch scripts.

@@ -9,6 +9,7 @@ import 'package:revapk/src/core/engine/apk_engine.dart';
 import 'package:revapk/src/features/audit/audit_screen.dart';
 import 'package:revapk/src/features/audit/vps_screen.dart';
 import 'package:revapk/src/features/audit/library_screen.dart';
+import 'package:revapk/src/features/audit/batch_screen.dart';
 
 /// Tab Proyek: pick an APK, show its info and its file structure.
 class ProjectsTab extends StatelessWidget {
@@ -63,6 +64,13 @@ class ProjectsTab extends StatelessWidget {
             builder: (_) => const LibraryScreen(),
           )), icon: const Icon(Icons.inventory_2_outlined),
           label: const Text('Library backup APK'),
+        ),
+        OutlinedButton.icon(
+          onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(
+            builder: (_) => const BatchScreen(),
+          )),
+          icon: const Icon(Icons.playlist_add_check),
+          label: const Text('Audit batch APK'),
         ),
         if (state.analyzing)
           const Card(

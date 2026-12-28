@@ -9,6 +9,8 @@ import '../../core/audit/project_files.dart';
 import 'audit_sections.dart';
 import 'decode_screen.dart';
 import 'log_screen.dart';
+import 'inventory_screen.dart';
+import 'validation_screen.dart';
 
 /// Analysis is read-only and starts only after the user selects an APK.
 class AuditScreen extends StatefulWidget {
@@ -75,6 +77,12 @@ class _AuditScreenState extends State<AuditScreen> {
           const SizedBox(height: 16),
           Text('Alat project', style: Theme.of(context).textTheme.titleLarge),
           Wrap(spacing: 8, runSpacing: 8, children: [
+            OutlinedButton.icon(icon: const Icon(Icons.fact_check_outlined),
+              label: const Text('Checklist validasi'), onPressed: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(builder: (_) => ValidationScreen(report: report)))),
+            OutlinedButton.icon(icon: const Icon(Icons.folder_open),
+              label: const Text('Jelajah isi APK'), onPressed: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(builder: (_) => InventoryScreen(entries: report.entries)))),
             OutlinedButton.icon(icon: const Icon(Icons.compare_arrows),
               label: const Text('Diff APK'), onPressed: _busy ? null : () => _run(_compare)),
             OutlinedButton.icon(icon: const Icon(Icons.backup_outlined),
