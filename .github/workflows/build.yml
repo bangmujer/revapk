@@ -43,6 +43,8 @@ jobs:
       - run: flutter analyze --no-fatal-infos
       - run: flutter test
       - run: flutter build apk --release
+      - name: Real JVM Smali roundtrip tests
+        run: cd android && ./gradlew :app:testDebugUnitTest
       - name: Audit and verify actual APK
         run: |
           APK=build/app/outputs/flutter-apk/app-release.apk

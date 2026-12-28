@@ -106,3 +106,21 @@ node server/deploy/health.mjs
 
 No VPS was provisioned by this repository. Real server, HTTPS, Caddy, process
 quotas and AI provider acceptance must be tested on the operator's host.
+
+
+## Owner-only encrypted project snapshots
+
+Configure optional REVAPK_SNAPSHOT_DIR to a private writable state directory
+(e.g. /var/lib/revapk/snapshots). Owner token only, review-only token excluded.
+Enable HTTPS as above. Snapshot endpoint is immutable, max eight encrypted blobs
+of 32 MiB (+ envelope) each. The desktop client encrypts with AES-256-GCM
+before upload, verifies SHA-256 and authenticates decrypted bytes on pull.
+The operator must set quotas, retention and backups. Store the encryption
+secret privately on the client; the worker does not need it.
+
+- PUT /v1/snapshots/:sha256: application/octet-stream, content-length required.
+- GET /v1/snapshots/:sha256: ciphertext, not original ZIP.
+- DELETE /v1/snapshots/:sha256: explicit owner deletion.
+
+No public link sharing, source merging, multi-tenant storage, or automatic
+uploads. Deployed VPS/TLS acceptance remains pending.

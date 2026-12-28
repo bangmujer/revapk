@@ -1,6 +1,7 @@
 // Desktop toolchain entrypoint. All signing happens locally using user's key.
 import { Toolchain } from './workspace.mjs';
 import { smokeTest } from './smoke.mjs';
+import { debugOwnApp } from './debugger.mjs';
 const t = new Toolchain({
   apktool: process.env.REVAPK_APKTOOL, jadx: process.env.REVAPK_JADX,
   zipalign: process.env.REVAPK_ZIPALIGN, apksigner: process.env.REVAPK_APKSIGNER,
@@ -20,8 +21,11 @@ try {
       apksigner:process.env.REVAPK_APKSIGNER, serial:args[1],
       packageName:args[2], activity:args[3], confirmed:true, observeSeconds:args.length===7?Number(args[6]):0,
     });
+  else if(command==='debug'&&args.length===3&&args[2]==='--disposable-emulator')
+    result=await debugOwnApp({adb:process.env.REVAPK_ADB,jdb:process.env.REVAPK_JDB,
+      serial:args[0],packageName:args[1],confirmed:true});
   else {
-    console.log('RevAPK local tools: doctor | decode <owned.apk> <new-project> [--java] | rebuild <project> <new.apk> <own.keystore> <alias> [--v4] | sign <aligned.apk> <new.apk> <own.keystore> <alias> [--v4] | verify <apk> [--v4] | smoke <debug.apk> <emulator-PORT> <package> <activity> --disposable-emulator [--observe 1-60]');
+    console.log('RevAPK local tools: doctor | decode <owned.apk> <new-project> [--java] | rebuild <project> <new.apk> <own.keystore> <alias> [--v4] | sign <aligned.apk> <new.apk> <own.keystore> <alias> [--v4] | verify <apk> [--v4] | smoke <debug.apk> <emulator-PORT> <package> <activity> --disposable-emulator [--observe 1-60] | debug <emulator-PORT> <own-debug-package> --disposable-emulator');
     if (command && command !== '--help') process.exitCode = 64;
   }
   if (result) console.log(JSON.stringify(result,null,2));

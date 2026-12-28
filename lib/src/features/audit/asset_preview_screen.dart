@@ -5,6 +5,8 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import '../../core/audit/apk_archive.dart';
 import '../../core/audit/asset_preview.dart';
+import '../../core/audit/local_ocr.dart';
+import 'ocr_screen.dart';
 
 class AssetPreviewScreen extends StatefulWidget {
   const AssetPreviewScreen({super.key, required this.path, required this.entry});
@@ -46,6 +48,10 @@ class _AssetPreviewScreenState extends State<AssetPreviewScreen> {
           SelectableText(result.name,style:Theme.of(context).textTheme.titleMedium),
           Text('${result.size} byte • hanya lokal, read-only'),
           const Text('Tidak menjalankan JavaScript, HTML, atau kode lain. Indikator kredensial disembunyikan sebisa mungkin; jangan bagikan kode tanpa izin.'),
+          if(result.png!=null && LocalOcr.supported)
+            OutlinedButton.icon(onPressed:()=>Navigator.of(context).push(MaterialPageRoute<void>(
+              builder:(_)=>OcrScreen(bytes:result.png))),icon:const Icon(Icons.document_scanner),
+              label:const Text('OCR gambar')),
           if(result.text!=null) ...[
             TextField(onChanged:(value)=>setState(()=>_query=value),
               decoration:const InputDecoration(labelText:'Cari teks',prefixIcon:Icon(Icons.search))),

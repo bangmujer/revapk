@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased — native DEX workspace, OCR and encrypted snapshot sync
+
+- Bounded embedded Google Smali/baksmali developer APK DEX roundtrip, single-source editing, explicit PKCS#12 signing/re-alignment/verification and local export; original remains unchanged.
+- Android bundled ML Kit Latin OCR and iOS Vision OCR for selected local images.
+- Owner-only AES-GCM encrypted project archive snapshot push/pull/delete and interactive JDB launcher for debuggable disposable-emulator apps.
+- Real JVM Smali roundtrip and Android device acceptance workflow. Actual runtime results pending on current commit.
+
 ## Unreleased — mobile editor, signing and private team review
 
 - Mobile manual decoded Smali/XML editor, literal find/replace, numeric manifest SDK form, diff preview and independent hash-checked file copies.

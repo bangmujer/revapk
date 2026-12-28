@@ -18,7 +18,7 @@ function reply(res,status,body) {
   res.end(data);
 }
 
-export function createAuditServer({queue,token,explain=null,reviews=null,reviewToken=null}) {
+export function createAuditServer({queue,token,explain=null,reviews=null,reviewToken=null,snapshots=null}) {
   if(!tokenPattern.test(token??'')) throw new Error('Configure a 32–256 character random bearer token');
   if(reviews && (!tokenPattern.test(reviewToken??'')||reviewToken===token))
     throw new Error('Configure a separate review-only token');
@@ -33,6 +33,15 @@ export function createAuditServer({queue,token,explain=null,reviews=null,reviewT
       if(!owner&&!(review&&reviewer)) {
         req.resume(); reply(res,401,{error:'Unauthorized'}); return;
       }
+      const snapshot=/^\/v1\/snapshots\/([a-f0-9]{64})$/.exec(url.pathname);
+      if(snapshot&&owner){
+        if(!snapshots){req.resume();reply(res,503,{error:'Snapshot storage not configured'});return;}
+        const hash=snapshot[1];
+        if(req.method==='PUT'){reply(res,201,await snapshots.put(hash,req));return;}
+        if(req.method==='GET'){req.resume();await snapshots.get(hash,res);return;}
+        if(req.method==='DELETE'){req.resume();reply(res,200,await snapshots.remove(hash));return;}
+        req.resume();reply(res,405,{error:'Method not allowed'});return;
+      }
       if(review) {
         if(!reviews){req.resume();reply(res,503,{error:'Review store not configured'});return;}
         const hash=review[1];
@@ -42,7 +51,7 @@ export function createAuditServer({queue,token,explain=null,reviews=null,reviewT
         req.resume();reply(res,405,{error:'Method not allowed'});return;
       }
       if(req.method==='GET' && url.pathname==='/v1/health') {
-        reply(res,200,{status:'ok',audit:true,explain:!!explain,explainTopics:explain?topicNames:[],maxBytes:queue.maxBytes,reviews:!!reviews}); return;
+        reply(res,200,{status:'ok',audit:true,explain:!!explain,explainTopics:explain?topicNames:[],maxBytes:queue.maxBytes,reviews:!!reviews,snapshots:!!snapshots}); return;
       }
       if(req.method==='POST' && url.pathname==='/v1/jobs') {
         if(req.headers['content-type']!=='application/vnd.android.package-archive') {

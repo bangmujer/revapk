@@ -12,6 +12,9 @@ import 'package:revapk/src/features/audit/library_screen.dart';
 import 'package:revapk/src/features/audit/batch_screen.dart';
 import 'package:revapk/src/features/audit/installed_screen.dart';
 import 'package:revapk/src/features/audit/source_edit_screen.dart';
+import 'package:revapk/src/features/audit/ocr_screen.dart';
+import 'package:revapk/src/core/audit/local_ocr.dart';
+import 'package:revapk/src/features/audit/developer_screen.dart';
 
 /// Tab Proyek: pick an APK, show its info and its file structure.
 class ProjectsTab extends StatelessWidget {
@@ -80,6 +83,13 @@ class ProjectsTab extends StatelessWidget {
           )), icon: const Icon(Icons.edit_note),
           label: const Text('Editor source Smali / XML'),
         ),
+        if (LocalOcr.supported)
+          OutlinedButton.icon(
+            onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(
+              builder: (_) => const OcrScreen(),
+            )), icon: const Icon(Icons.document_scanner),
+            label: const Text('OCR gambar lokal'),
+          ),
         if (ApkEngine.hasNativeEngine)
           OutlinedButton.icon(
             onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(
@@ -136,6 +146,14 @@ class ProjectsTab extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 12),
+          if(ApkEngine.hasNativeEngine)
+            OutlinedButton.icon(
+              onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(
+                builder: (_) => DeveloperScreen(path:info.path,sha256:info.sha256,
+                  dexEntries:state.entries.map((e)=>e.name).where((name)=>RegExp(r'^classes(?:[2-9]|[1-9][0-9]+)?\.dex$').hasMatch(name)).toList()),
+              )), icon: const Icon(Icons.build_circle_outlined),
+              label: const Text('Workspace DEX developer'),
+            ),
           ElevatedButton.icon(
             onPressed: state.analyzing || state.rebuilding ? null : () {
               Navigator.of(context).push(MaterialPageRoute<void>(

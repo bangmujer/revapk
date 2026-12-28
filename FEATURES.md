@@ -24,6 +24,13 @@ selected media exports, desktop Tesseract OCR, persistent private per-hash
 review notes and bounded test-emulator observation. Real VPS/device acceptance,
 full source synchronization and on-device binary decoding/rebuild remain pending.
 
+Native developer preview: Android selected DEX roundtrip using embedded
+Google Smali/baksmali, manual source edits with original-hash/class-set
+checks, unsigned repack and optional PKCS#12 signing, Android ML Kit/iOS
+Vision OCR, encrypted owner-only project snapshots and JDB launcher.
+Full binary resource compilation, multi-user live merging, and actual
+device/provider/VPS acceptance are separate gates.
+
 ## Released v0.1.0 baseline
 
 Only features verified in the v0.1.0 source are listed here.

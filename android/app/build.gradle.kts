@@ -30,6 +30,7 @@ android {
         // flag during build.
         versionCode = flutter.versionCode
         versionName = flutter.versionName
+        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
     buildTypes {
@@ -49,4 +50,28 @@ kotlin {
 
 flutter {
     source = "../.."
+}
+
+// Embedded local developer tools. No native code execution from inspected APKs.
+dependencies {
+    implementation("com.android.tools.smali:smali:3.0.9") {
+        exclude(group = "org.antlr", module = "antlr")
+    }
+    implementation("com.android.tools.smali:smali-baksmali:3.0.9")
+    implementation("org.antlr:antlr-runtime:3.5.2")
+    implementation("com.google.guava:guava:33.4.8-android")
+    implementation("com.android.tools.build:apksig:8.7.3")
+    implementation("com.google.mlkit:text-recognition:16.0.1")
+    testImplementation("junit:junit:4.13.2")
+    androidTestImplementation("androidx.test:runner:1.6.2")
+    androidTestImplementation("androidx.test.ext:junit:1.2.1")
+}
+
+android {
+    packaging {
+        resources {
+            merges += setOf("META-INF/DEPENDENCIES", "META-INF/LICENSE", "META-INF/LICENSE.txt",
+                "META-INF/NOTICE", "META-INF/NOTICE.txt", "META-INF/ASL2.0")
+        }
+    }
 }

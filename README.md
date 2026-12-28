@@ -46,6 +46,16 @@ See [IMPLEMENTATION_STATUS.md](IMPLEMENTATION_STATUS.md) for the actual
 coverage and dependencies across v0.2.0–v2.2.0. The main roadmap below remains
 as approved historical scope, not a release claim.
 
+### Native developer workspace, OCR and encrypted snapshots
+
+- Android-only developer DEX workspace for a selected debuggable APK:
+  manual Smali edit, DEX assembly, new unsigned APK, optional PKCS#12 signing
+  and verification. Existing binary resources/manifest are preserved.
+- Device-native local Latin OCR on Android (bundled ML Kit) and iOS Vision.
+- Encrypted desktop project ZIP snapshots to optional private worker, and
+  interactive JDB launcher for a selected debuggable emulator process.
+- Actual JVM Smali tests and a separate emulator acceptance workflow.
+
 ### Mobile editing, signing and private review preview
 
 - Mobile manual decoded Smali/XML editor with manifest SDK form, find/replace,

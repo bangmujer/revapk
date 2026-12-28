@@ -210,3 +210,38 @@ Append `--observe 60` to the existing smoke command. The report includes
 process-presence samples, whether JDWP transport was observed, and severity
 counts from a bounded selection of PID-filtered log records. Raw logs are
 not returned. This is mock-tested and not an interactive debugger.
+
+
+### Private encrypted snapshot sync
+
+Export a portable project with `portable_project.py` first. Owner-operated
+worker must enable snapshot storage. Set the HTTPS base, **owner** token, and
+a strong, distinct encryption secret (at least 24 characters) in a private
+terminal environment, never in the repository. A random high-entropy key is
+recommended. Keep a backup; lost encryption key means the snapshot cannot
+be recovered. ZIP limit 32 MiB.
+
+```sh
+node companion/snapshot.mjs push project.zip
+node companion/snapshot.mjs pull ENCRYPTED_SHA256 restored-project.zip
+node companion/snapshot.mjs delete ENCRYPTED_SHA256
+```
+
+Pull verifies content address and GCM tag before creating a new file; use
+portable_project.py import to check archive integrity and paths. No overwrite,
+no automatic sync or live merge; server receives encrypted bytes and hash only.
+
+### Interactive debug session
+
+Start your own installed debuggable application on an empty/disposable
+Android emulator. Configure trusted absolute REVAPK_ADB and REVAPK_JDB
+(JDK) paths. From a private interactive terminal:
+
+```sh
+node companion/revapk.mjs debug emulator-5554 com.example.owned --disposable-emulator
+```
+
+The launcher verifies the package's debug flag, selects its single PID,
+checks JDWP and allocates/removes only its own forwarding rule. It does
+not install or execute APKs, set automated breakpoints, read app data, or
+perform security-control bypasses. Interactive JDB is operator-controlled.
