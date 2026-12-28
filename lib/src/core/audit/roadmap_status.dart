@@ -4,7 +4,7 @@ library;
 /// Explicitly enumerates roadmap items touched by the audit preview.
 class AuditRoadmap {
   static const _foundation = {
-    'clone-app', 'slim-apk', 'install-apkm', 'dex-to-java', 'find-secrets', 'perm-sdk-libs', 'diff-apk-base-url', 'sdk-compat-patcher',
+    'translate-strings', 'deeplink-intent-tester', 'clone-app', 'slim-apk', 'install-apkm', 'dex-to-java', 'find-secrets', 'perm-sdk-libs', 'diff-apk-base-url', 'sdk-compat-patcher',
     'logcat-crash', 'keystore-manager', 'vps-queue', 'edit-resources', 'security-scanner', 'view-so', 'export-report', 'ai-porting',
     'ai-full-decompile', 'patch-theme', 'ui-injector', 'patch-profiles', 'original-vs-mod', 'detect-framework', 'auto-decode-string',
     'js-multilayer-decoder', 'secret-finder', 'crypto-finder', 'protobuf-decoder', 'hardcoded-secrets', 'ai-4', 'ai-13', 'ai-2', 'ai-6', 'ai-structure-mapper',

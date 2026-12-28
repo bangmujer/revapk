@@ -289,3 +289,24 @@ No launch, downgrade, replacement, publisher trust or device-compatibility
 guarantee. Android/iOS project tab also offers bounded local set inventory
 and CRC-checked export (16 MiB per APK, 64 MiB total); signature consistency
 is **not** checked on mobile. Use the desktop verifier for signing checks.
+
+### Translation exchange and deep-link QA
+
+```bash
+python3 companion/translations.py template project values-id --output translations.json
+# Fill each translation field; preserve source, sourceSha256 and placeholders.
+python3 companion/translations.py apply project translations.json
+python3 companion/translations.py apply project translations.json --output localized-project
+python3 companion/intents.py inventory project
+python3 companion/intents.py test emulator-5554 com.example.debug https://example.test/demo --disposable-emulator
+```
+
+The Tk GUI includes a translation workflow and manifest intent inventory.
+Translation exchange is offline and does not generate translations: it
+creates a new locale from explicitly supplied text, rejects stale sources
+and changed supported format placeholders, and skips complex markup/plurals.
+Existing locale directories are not overwritten. Deep-link inventory reports
+declared filters, not effective domain verification. The test requires an
+already installed owned debuggable package and a local disposable emulator;
+only a synthetic, package-scoped VIEW URI without credentials/query/fragment
+is accepted. It checks Android launch status, not application behavior.

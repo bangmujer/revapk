@@ -1,6 +1,6 @@
 # Status implementasi roadmap RevAPK
 
-**Unreleased APK variant, split-set, XREF, native DEX, OCR, encrypted snapshots and debugger preview.** Tag/release tetap v0.1.0; tidak ada klaim
+**Unreleased localization, intent inspection, APK variant, split-set, XREF, native DEX, OCR, encrypted snapshots and debugger preview.** Tag/release tetap v0.1.0; tidak ada klaim
 v2.2.0 selesai. Milestone di README/FEATURES/CHANGELOG adalah scope historis
 yang disetujui. Hasil preview perlu lulus Flutter analyze, unit tests dan
 build Android/iOS sebelum merge/rilis.
@@ -11,18 +11,26 @@ build Android/iOS sebelum merge/rilis.
 | --- | --- | --- |
 | v0.2.0 | AXML metadata, SDK/ABI, permission/library, diff ZIP; desktop apktool/jadx decode/rebuild/align/sign/verify; decoded SDK editor (CLI/Tk), AAB to universal APK with bundletool; local export of visible debuggable installed apps (base and splits separately) | General binary manifest re-encode on mobile (decoded XML SDK editor available), complete on-device binary resource decoding/rebuild (bounded developer DEX roundtrip now implemented), general installed-app export, arbitrary split merging; bounded desktop manifest-only application-ID/label variants and fallback-checked locale/density/ABI slimming implemented; complex clone and actual rebuild acceptance pending |
 | v0.3.0 | Native inventory/ELF header, search/filter APK entries, sequential mobile batch static audit with JSON export; logs and HTML/JSON/PDF; authenticated VPS queue; desktop own-keystore signing, plain resource variants via CLI/Tk and batch resource variants | Manual decoded Smali/XML editor also available on mobile, desktop v4 signing and sidecar verification available; full project/visual editors, runtime instrumentation (interactive JDB launcher implemented), arbitrary batch mutation, deployed server and AI porting |
-| v0.4.0 | SHA-256 comparison, certificate verification via apksigner, class annotations from supplied R8 mapping; local full decode/rebuild toolchain, resource theme profile variants | ELF section/symbol/dependency analysis and optional Ghidra wrapper (real Ghidra not tested); sandbox, official publisher certificate verification, theme/translation injection, AI automation; signed split-set export and disposable debug emulator install helper implemented (mock tests), real split acceptance pending |
+| v0.4.0 | SHA-256 comparison, certificate verification via apksigner, class annotations from supplied R8 mapping; local full decode/rebuild toolchain, resource theme profile variants | ELF section/symbol/dependency analysis and optional Ghidra wrapper (real Ghidra not tested); sandbox, official publisher certificate verification, theme injection, automatic translation/AI automation (manual translation exchange implemented); signed split-set export and disposable debug emulator install helper implemented (mock tests), real split acceptance pending |
 | v0.5.0 | Framework markers, DEX header and class/method-ID inventory, reusable resource profiles, decoded project SHA-256 file diff | Framework-specific decompile, Gradle reconstruction, profile automation, live multi-user synchronization (encrypted whole-project ZIP snapshots and private review notes implemented) |
 | v0.6.0 | Text decode chain with explicit local CSV/TXT export, Base32/HTML/quoted-printable/gzip/JWT, protobuf wire structure, JS listing, redacted credential indicator counts | Multi-layer JS analysis (bounded text and PNG preview available), schema-based protobuf, execution of decrypt routines, security code flow |
 | v0.7.0 | Static framework/SDK, config scoring, crypto public API reference categories, configurable opt-in aggregate AI explanations by five audit topics | Full AI assistant, crypto flow and actual runtime validation, per-code chat and patch advisor |
 | v0.8.0 | Manifest components, DEX class/method ID references, static direct Smali invoke sites and method declarations, class names from supplied mapping; static per-method CFG/DOT, local crash triage, logs and optional aggregate explanations | Virtual dispatch/reflection/full call graph, AI source analysis, verified crash fix loop and autonomous agent |
 | v0.9.0 | CLI, HTML dashboard, local hash backup library, VPS job API | Public/multi-tenant dashboard, update automation, per-user identities/live merge (private reviews and encrypted project snapshot sync implemented) |
-| v1.0.0 | Automatic original backup and SHA-256 restore copy; opt-in desktop smoke-test orchestration on disposable emulator for a signed debug build (mock tests only) | Real emulator acceptance pending new device runner, interactive JDB launcher mock-tested, native OCR implemented Android/iOS pending real device test, snapshot sync tested over local HTTP |
+| v1.0.0 | Automatic original backup and SHA-256 restore copy; opt-in desktop smoke-test orchestration on disposable emulator for a signed debug build (mock tests only) | Real emulator acceptance pending new device runner, interactive JDB launcher and scoped deep-link tester mock-tested, native OCR implemented Android/iOS pending real device test, snapshot sync tested over local HTTP |
 | v1.1.0 | Packer filename indicators, native ELF and DEX metadata; static direct invoke cross-references and labelled branch references | Dynamic instrumentation, complete XREF and runtime resolution (intraprocedural CFG and bounded bidirectional declared invoke traversal available) |
 | v2.0.0 | Static evidence foundation and local developer toolchain | Runtime/heap/symbolic engines; no anti-reverse bypass |
 | v2.1.0 | Imported-log first-minute timeline and comparison, static credential count indicators | Live behavior sandbox/fuzzing and other runtime engines; no key dump |
 | v2.2.0 | Visual six-layer map, static evidence, extra reference tables, validation advice, local per-hash manual validation checklist, structured crash triage | Actual runtime/backend verification; no chained/per-layer security-control bypass |
 
+
+## Localization and intent inspection acceptance
+- Offline translation templates and new-locale import with source hashes,
+  placeholder checks and original preservation; CLI and Tk. No model provider,
+  automatic translation, plurals or rich markup handling.
+- Decoded manifest intent-filter/deep-link inventory and explicit package-
+  scoped VIEW launch for an owned installed debug app on a local disposable
+  emulator. Mock-tested; actual emulator launch and domain verification pending.
 
 ## Variant, split archive and XREF acceptance
 - Desktop `variants.py` and Tk companion GUI provide application label/simple

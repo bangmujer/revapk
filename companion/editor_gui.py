@@ -15,6 +15,8 @@ from project_tools import edit_sdk, structure, project_diff, SDK_KEYS
 from resources import create_variant, MAX_XML
 from variants import inspect as inspect_variant, create as create_safe_variant
 from xrefs import explore
+from translations import template as translation_template, apply as apply_translations, MAX_TEMPLATE
+from intents import inventory as intent_inventory
 
 
 class Editor(tk.Tk):
@@ -33,6 +35,8 @@ class Editor(tk.Tk):
         self.xref_method = tk.StringVar()
         self.xref_depth = tk.StringVar(value="3")
         self.xref_direction = tk.StringVar(value="both")
+        self.translation_locale = tk.StringVar(value="values-id")
+        self.translation_file = tk.StringVar()
         self.events = Queue()
         self.busy = False
         self.actions = []
@@ -44,9 +48,9 @@ class Editor(tk.Tk):
         self.path_row(container, "Output varian baru", self.output, self.select_output)
         tabs = ttk.Notebook(container)
         tabs.pack(fill="x", pady=12)
-        sdk_tab, profile_tab, structure_tab, diff_tab, variant_tab = [ttk.Frame(tabs, padding=10) for _ in range(5)]
-        for pane, label in zip((sdk_tab, profile_tab, structure_tab, diff_tab, variant_tab),
-                               ("SDK / Manifest", "Resource", "Struktur Smali", "Diff proyek", "Varian APK")):
+        sdk_tab, profile_tab, structure_tab, diff_tab, variant_tab, translation_tab = [ttk.Frame(tabs, padding=10) for _ in range(6)]
+        for pane, label in zip((sdk_tab, profile_tab, structure_tab, diff_tab, variant_tab, translation_tab),
+                               ("SDK / Manifest", "Resource", "Struktur Smali", "Diff proyek", "Varian APK", "Terjemahan")):
             tabs.add(pane, text=label)
         row = ttk.Frame(sdk_tab)
         row.pack(fill="x")
@@ -56,6 +60,7 @@ class Editor(tk.Tk):
         ttk.Label(sdk_tab, text="Kosong = pertahankan nilai. targetSdk tidak dapat diturunkan.").pack(anchor="w", pady=5)
         self.button(sdk_tab, "Preview perubahan SDK", lambda: self.sdk_action(False))
         self.button(sdk_tab, "Buat varian SDK", lambda: self.sdk_action(True))
+        self.button(sdk_tab, "Intent filters", self.intent_action)
         self.path_row(profile_tab, "Profil JSON", self.profile,
                       lambda: self.pick_file(self.profile, [("JSON", "*.json")]))
         self.button(profile_tab, "Preview resource", lambda: self.resource_action(False))
@@ -84,6 +89,16 @@ class Editor(tk.Tk):
         self.button(variant_tab, "Inventaris", self.variant_inspect)
         self.button(variant_tab, "Preview varian", lambda: self.variant_action(False))
         self.button(variant_tab, "Buat varian", lambda: self.variant_action(True))
+        locale_row = ttk.Frame(translation_tab)
+        locale_row.pack(fill="x", pady=4)
+        ttk.Label(locale_row, text="Locale baru").pack(side="left")
+        ttk.Entry(locale_row, textvariable=self.translation_locale).pack(side="left", padx=5)
+        self.path_row(translation_tab, "Dokumen terjemahan", self.translation_file,
+                      lambda: self.pick_file(self.translation_file, [("JSON", "*.json")]))
+        ttk.Label(translation_tab, text="Ekspor template, isi translation, lalu preview dan buat varian.").pack(anchor="w")
+        self.button(translation_tab, "Buat template", self.translation_export)
+        self.button(translation_tab, "Preview", lambda: self.translation_apply(False))
+        self.button(translation_tab, "Buat varian", lambda: self.translation_apply(True))
         self.status = tk.StringVar(value="Siap")
         ttk.Label(container, textvariable=self.status).pack(anchor="w")
         result_frame = ttk.Frame(container)
@@ -167,6 +182,34 @@ class Editor(tk.Tk):
         source = self.path(self.project.get(), "Proyek")
         mapping = Path(self.mapping.get()) if self.mapping.get().strip() else None
         self.run(lambda: structure(source, mapping))
+
+    def intent_action(self):
+        source = self.path(self.project.get(), "Proyek")
+        self.run(lambda: intent_inventory(source))
+
+    def translation_export(self):
+        source = self.path(self.project.get(), "Proyek")
+        locale = self.translation_locale.get().strip()
+        output = filedialog.asksaveasfilename(defaultextension=".json", filetypes=[("JSON", "*.json")])
+        if not output:
+            return
+        destination = Path(output)
+        def work():
+            result = translation_template(source, locale)
+            with destination.open("x", encoding="utf-8") as stream:
+                json.dump(result, stream, indent=2, ensure_ascii=False)
+            return {"template": str(destination), "strings": len(result["strings"]), "skipped": result["skipped"]}
+        self.run(work)
+
+    def translation_apply(self, apply):
+        source = self.path(self.project.get(), "Proyek")
+        document = self.path(self.translation_file.get(), "Dokumen")
+        output = self.destination(apply)
+        def work():
+            if document.stat().st_size > MAX_TEMPLATE:
+                raise ValueError("Dokumen terjemahan terlalu besar")
+            return apply_translations(source, json.loads(document.read_text(encoding="utf-8")), output)
+        self.run(work)
 
     def xref_action(self):
         source = self.path(self.project.get(), "Proyek")
