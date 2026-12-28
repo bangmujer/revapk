@@ -7,6 +7,8 @@ import 'package:flutter/material.dart';
 import 'package:revapk/src/core/state/app_state.dart';
 import 'package:revapk/src/core/engine/apk_engine.dart';
 import 'package:revapk/src/features/audit/audit_screen.dart';
+import 'package:revapk/src/features/audit/vps_screen.dart';
+import 'package:revapk/src/features/audit/library_screen.dart';
 
 /// Tab Proyek: pick an APK, show its info and its file structure.
 class ProjectsTab extends StatelessWidget {
@@ -56,6 +58,12 @@ class ProjectsTab extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 12),
+        OutlinedButton.icon(
+          onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(
+            builder: (_) => const LibraryScreen(),
+          )), icon: const Icon(Icons.inventory_2_outlined),
+          label: const Text('Library backup APK'),
+        ),
         if (state.analyzing)
           const Card(
             child: Padding(
@@ -112,6 +120,15 @@ class ProjectsTab extends StatelessWidget {
             },
             icon: const Icon(Icons.shield_outlined),
             label: const Text('Audit APK & Protection Map'),
+          ),
+          OutlinedButton.icon(
+            onPressed: state.analyzing || state.rebuilding ? null : () {
+              Navigator.of(context).push(MaterialPageRoute<void>(
+                builder: (_) => VpsScreen(path: info.path, serverUrl: state.serverUrl),
+              ));
+            },
+            icon: const Icon(Icons.cloud_outlined),
+            label: const Text('Audit lewat VPS'),
           ),
           const SizedBox(height: 12),
           Card(

@@ -87,6 +87,18 @@ test/
 - PR checks run Flutter analysis and tests before builds. The release job
   is restricted to main and never publishes from PRs.
 
+## Extended preview
+
+- `companion/`: Node local desktop decode/rebuild/sign/verify toolchain.
+  Configure trusted external executables as documented there.
+- `server/`: Node loopback VPS audit worker with authenticated bounded
+  queue and opt-in AI aggregate explanation. Requires operator deployment.
+- `lib/src/core/vps/`: HTTPS, session-only upload/poll/delete client.
+- `lib/src/core/audit/{dex_structure,extended_audit,pdf_report}.dart`:
+  bounded extra static parsers and PDF summary.
+- `node --test companion/test/*.test.mjs`: synthetic toolchain, queue and
+  privacy contract tests. The APK build also runs a real signature check.
+
 ## Rules
 
 - **One responsibility per file, ~300 lines max.** If a file grows past

@@ -6,6 +6,7 @@ import 'dart:io';
 import 'package:crypto/crypto.dart';
 import 'package:path_provider/path_provider.dart';
 import 'apk_audit.dart';
+import 'pdf_report.dart';
 
 /// Always creates a new copy; never overwrites the selected original.
 class ProjectFiles {
@@ -60,7 +61,7 @@ class ProjectFiles {
     }
   }
 
-  /// Write JSON and HTML audit reports containing escaped static facts.
+  /// Write JSON, HTML and PDF audit reports containing escaped static facts.
   static Future<String> export(AuditReport report) async {
     final root = await getApplicationDocumentsDirectory();
     final base = Directory('${root.path}/RevAPK/reports');
@@ -75,6 +76,7 @@ class ProjectFiles {
       'margin:2rem auto;padding:1rem}pre{white-space:pre-wrap;overflow-wrap:anywhere}</style>'
       '<h1>RevAPK — Laporan audit statis</h1><pre>$escaped</pre></html>',
     );
+    await File('${dir.path}/report.pdf').writeAsBytes(PdfReport.render(report));
     return dir.path;
   }
 }

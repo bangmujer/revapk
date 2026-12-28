@@ -118,7 +118,7 @@ class PatchTab extends StatelessWidget {
                 ),
                 SizedBox(height: 8),
                 Text(
-                  'Roadmap asli tetap tercatat. Label Fondasi audit berarti sebagian analisis read-only tersedia di Proyek > Audit APK, bukan eksekusi fitur lengkap.',
+                  'Roadmap asli tetap tercatat. Label Fondasi berarti sebagian fungsi tersedia melalui Audit APK, companion desktop, atau worker VPS. Bukan klaim fitur lengkap.',
                   style: TextStyle(color: Colors.grey),
                 ),
               ],
@@ -153,7 +153,7 @@ class PatchTab extends StatelessWidget {
                       Text(f.description),
                       const SizedBox(height: 4),
                       AppChip('kategori: ${f.category.label}'),
-                      AppChip(AuditRoadmap.hasFoundation(f.id) ? 'Fondasi audit' : 'Planned'),
+                      AppChip(AuditRoadmap.hasFoundation(f.id) ? 'Fondasi' : 'Planned'),
                     ],
                   ),
                   isThreeLine: true,

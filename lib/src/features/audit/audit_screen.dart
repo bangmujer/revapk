@@ -84,7 +84,7 @@ class _AuditScreenState extends State<AuditScreen> {
               label: const Text('Restore salinan'), onPressed: _busy ? null : () =>
                   _run(() async => 'Salinan: ${await ProjectFiles.restore(report.sha256)}')),
             OutlinedButton.icon(icon: const Icon(Icons.file_download_outlined),
-              label: const Text('Ekspor HTML + JSON'), onPressed: _busy ? null : () =>
+              label: const Text('Ekspor HTML + JSON + PDF'), onPressed: _busy ? null : () =>
                   _run(() async => 'Laporan: ${await ProjectFiles.export(report)}')),
             OutlinedButton.icon(icon: const Icon(Icons.code),
               label: const Text('Decoder teks'), onPressed: () => Navigator.of(context).push(

@@ -71,7 +71,7 @@ class _SettingsTabState extends State<SettingsTab> {
                       RadioListTile<ProcessMode>(
                         title: Text('VPS (untuk iPhone)'),
                         subtitle: Text(
-                          'Kirim APK ke server VPS, server yang memproses dengan apktool lalu mengembalikan hasilnya.',
+                          'Audit statis lewat worker VPS dengan izin upload dan token sesi.',
                         ),
                         value: ProcessMode.vps,
                       ),
@@ -95,7 +95,7 @@ class _SettingsTabState extends State<SettingsTab> {
                 ),
                 const SizedBox(height: 8),
                 const Text(
-                  'Server VPS BELUM tersedia di v0.1.0 (TODO: server Node + apktool di VPS). Field ini hanya menyimpan URL yang akan dipakai nanti.',
+                  'Worker Node tersedia di source, tetapi harus di-deploy sendiri melalui HTTPS. Buka Proyek → Audit lewat VPS untuk memasukkan token sesi.',
                   style: TextStyle(color: Colors.grey),
                 ),
                 const SizedBox(height: 12),
@@ -155,7 +155,7 @@ class _SettingsTabState extends State<SettingsTab> {
                 SizedBox(height: 8),
                 Text(
                   'RevAPK v0.1.0 — toolkit decompile / recompile APK.\n\n'
-                  'Batas jujur: full apktool Java TIDAK bisa jalan di HP. Mesin v0.1.0 adalah Flutter UI + engine Kotlin native (unzip, list entri, info package via PackageManager, re-zip). Audit preview membaca metadata AXML, SDK, permission dan lapisan proteksi. Editor AXML, eksekusi patch smali dan signing masih planned. Mode VPS untuk iPhone menunggu server di VPS.\n\n'
+                  'Batas jujur: full apktool Java TIDAK bisa jalan di HP. Mesin v0.1.0 adalah Flutter UI + engine Kotlin native (unzip, list entri, info package via PackageManager, re-zip). Audit preview membaca metadata AXML, SDK, permission dan lapisan proteksi. Editor AXML, eksekusi patch smali dan signing masih planned. Mode audit VPS membutuhkan worker yang telah di-deploy. Rebuild penuh dan signing menggunakan companion desktop terpisah.\n\n'
                   'Gunakan hanya untuk APK milik sendiri atau yang kamu punya izin untuk memodifikasinya.',
                   style: TextStyle(color: Colors.grey),
                 ),

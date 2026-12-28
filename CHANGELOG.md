@@ -1,5 +1,17 @@
 # Changelog
 
+## Unreleased — extended roadmap preview
+
+- Add local companion decode/rebuild/align/sign/verify with external trusted
+  apktool/jadx/Android SDK tools and user-owned keystore. No auto-install.
+- Add authenticated private Node audit worker, bounded queue, raw-file
+  cleanup, explicit HTTPS Flutter upload, optional aggregate AI explanation.
+- Add DEX class/method reference inventory, ELF header metadata, redacted
+  credential indicator counts, PDF, backup library and extra text/protobuf
+  decoders with bounds.
+- Node orchestration/HTTP contract tests; Flutter fixtures and actual built
+  APK signature check in CI. External engine/provider deployment still required.
+
 ## Unreleased — audit roadmap preview
 
 - Static, bounded APK audit: AXML manifest metadata, SDK/ABI compatibility, framework/native/JS inventory, DEX header counts, CRC/size diff.

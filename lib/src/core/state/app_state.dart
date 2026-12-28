@@ -163,14 +163,14 @@ class AppState extends ChangeNotifier with LogStore {
     }
     if (mode == ProcessMode.vps) {
       rebuildStatus =
-          'Mode VPS belum ada servernya di v0.1.0 (TODO: server Node + apktool di VPS). Ganti ke mode Android on-device.';
-      addLog('REBUILD', 'Mode VPS belum tersedia di v0.1.0', LogLevel.warn);
+          'Worker VPS hanya mendukung audit statis saat ini. Gunakan companion desktop untuk rebuild dan signing.';
+      addLog('REBUILD', 'Rebuild VPS belum tersedia', LogLevel.warn);
       notifyListeners();
       return;
     }
     if (!ApkEngine.hasNativeEngine) {
       rebuildStatus =
-          'Rebuild on-device hanya bisa di Android. Di iPhone pakai mode VPS (server belum tersedia di v0.1.0).';
+          'Rebuild ZIP on-device hanya bisa di Android. Di iPhone audit lokal/VPS tersedia; rebuild penuh memakai companion desktop.';
       addLog(
         'REBUILD',
         'Rebuild on-device hanya bisa di Android',

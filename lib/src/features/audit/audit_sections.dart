@@ -41,6 +41,25 @@ class _AuditSectionsState extends State<AuditSections> {
           AuditList(title: 'JavaScript / bundle', items: r.jsFiles),
           AuditList(title: 'Header DEX', items: r.dex.entries.map((e) =>
             '${e.key}: ${e.value['classes']} class, ${e.value['methods']} method ID').toList()),
+          AuditList(title: 'DEX class & method ID (bukan call graph)', items: [
+            for (final file in r.extended.dex.entries)
+              for (final name in file.value.classes)
+                '${file.key}: $name · ${file.value.methodRefs[name]?.join(', ') ?? "—"}',
+          ]),
+          AuditList(title: 'Kategori referensi API', items: [
+            for(final file in r.extended.dex.entries)
+              for(final category in file.value.categories.entries)
+                '${file.key}: ${category.key} · ${category.value}',
+          ]),
+          AuditList(title: 'Header ELF', items: [
+            for(final e in r.extended.elf.entries) '${e.key}: ${e.value}',
+          ]),
+          AuditList(title: 'Indikator kredensial (nilai tidak ditampilkan)', items: [
+            for(final e in r.extended.secretIndicators.entries) '${e.key}: ${e.value}',
+          ]),
+          const Text('Indikator kredensial bersifat heuristik dan bukan bukti kebocoran. Jalankan audit hanya pada APK dengan izin.'),
+          if(r.extended.warnings.isNotEmpty)
+            AuditList(title: 'Batas analisis tambahan',items:r.extended.warnings),
         ]),
       )),
       Card(child: Padding(padding: const EdgeInsets.all(16),

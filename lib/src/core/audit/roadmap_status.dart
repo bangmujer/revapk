@@ -4,11 +4,11 @@ library;
 /// Explicitly enumerates roadmap items touched by the audit preview.
 class AuditRoadmap {
   static const _foundation = {
-    'perm-sdk-libs', 'diff-apk-base-url', 'sdk-compat-patcher',
-    'logcat-crash', 'security-scanner', 'view-so', 'export-report', 'ai-porting',
-    'original-vs-mod', 'detect-framework', 'auto-decode-string',
-    'js-multilayer-decoder', 'ai-2', 'ai-6', 'ai-structure-mapper',
-    'desktop-companion-cli', 'web-dashboard', 'auto-backup-restore',
+    'dex-to-java', 'find-secrets', 'perm-sdk-libs', 'diff-apk-base-url', 'sdk-compat-patcher',
+    'logcat-crash', 'keystore-manager', 'vps-queue', 'edit-resources', 'security-scanner', 'view-so', 'export-report', 'ai-porting',
+    'ai-full-decompile', 'patch-theme', 'ui-injector', 'patch-profiles', 'original-vs-mod', 'detect-framework', 'auto-decode-string',
+    'js-multilayer-decoder', 'secret-finder', 'crypto-finder', 'protobuf-decoder', 'hardcoded-secrets', 'ai-4', 'ai-13', 'ai-2', 'ai-6', 'ai-structure-mapper',
+    'apk-library-manager', 'desktop-companion-cli', 'web-dashboard', 'auto-backup-restore',
     'ai-42', 'packer-detect', 'behavior-timeline-60s', 'compare-behavior-2-versions', 'protection-map', 'protection-map-ui',
   };
 

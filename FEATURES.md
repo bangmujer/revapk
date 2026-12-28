@@ -4,6 +4,8 @@
 
 Open Proyek → Audit APK & Protection Map. Available in source: static manifest, SDK/ABI, framework, native/JS/DEX inventory, metadata diff, configuration indicators, six-layer Protection Map, backup/restore, local HTML/JSON report, text decoder, pasted log diagnostics and timeline comparison. CLI: `dart run tool/revapk.dart --help`. These are bounded read-only foundations, not full roadmap features. See IMPLEMENTATION_STATUS.md.
 
+Extended preview: local desktop apktool/jadx toolchain, rebuild using zipalign and user-owned apksigner keystore, signature verification, authenticated VPS audit queue, session-only client token, optional aggregate AI explanation, PDF export, backup library, DEX/ELF inventory, fully redacted credential indicators, Base32/HTML/quoted-printable/gzip/JWT and protobuf wire decoder.
+
 ## Released v0.1.0 baseline
 
 Only features verified in the v0.1.0 source are listed here.

@@ -31,6 +31,17 @@ dart run tool/revapk.dart diff original.apk updated.apk
 dart run tool/revapk.dart dashboard report.html original.apk updated.apk
 ```
 
+### Extended preview (PR development)
+- Desktop apktool/jadx decode, apktool rebuild + zipalign + apksigner with a
+  user-owned local keystore; explicit signature verification, no auto-install.
+  See [companion setup](companion/README.md).
+- Authenticated Node VPS worker with a bounded static audit queue and
+  optional explicit AI explanation from redacted aggregates. Needs your own
+  deployment; see [worker setup](server/README.md).
+- Additional DEX class/method-ID and ELF headers, redacted credential
+  indicator counts, PDF reports, local backup library, extra decoder
+  formats and protobuf wire inspection.
+
 See [IMPLEMENTATION_STATUS.md](IMPLEMENTATION_STATUS.md) for the actual
 coverage and dependencies across v0.2.0–v2.2.0. The main roadmap below remains
 as approved historical scope, not a release claim.

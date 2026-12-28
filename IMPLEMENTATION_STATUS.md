@@ -1,6 +1,6 @@
 # Status implementasi roadmap RevAPK
 
-**Unreleased audit preview.** Tag/release tetap v0.1.0; tidak ada klaim
+**Unreleased extended roadmap preview.** Tag/release tetap v0.1.0; tidak ada klaim
 v2.2.0 selesai. Milestone di README/FEATURES/CHANGELOG adalah scope historis
 yang disetujui. Hasil preview perlu lulus Flutter analyze, unit tests dan
 build Android/iOS sebelum merge/rilis.
@@ -9,25 +9,27 @@ build Android/iOS sebelum merge/rilis.
 
 | Roadmap | Sudah tersedia dalam perubahan source | Belum selesai / batas |
 | --- | --- | --- |
-| v0.2.0 | AXML metadata read-only, SDK & ABI compatibility, permission & library, diff ZIP | AXML editor/re-encode, jadx/apktool/smali pipeline, signing, VPS, installed-app export, split/AAB, clone/slim |
-| v0.3.0 | Native library list, heuristic configuration risk, pasted-log diagnostics, HTML/JSON report | PDF, full resource editor, root runtime tools, keystore manager, batch project workflows, AI porting, server queue |
-| v0.4.0 | Hash and metadata comparison foundation | Ghidra, actual certificate verification, sandbox, official signature source, translations/themes, full conversion |
-| v0.5.0 | Framework indicators for Flutter/RN/Xamarin/Unity/Unreal, DEX inventory | Framework-specific decompile, Gradle reconstruction, profile automation, project sharing |
-| v0.6.0 | Manual bounded text decode chain and JS/bundle listing | Full formats/protobuf, decoded JS viewer, comprehensive audited redacted secret reporting |
-| v0.7.0 | Static framework/SDK and configuration heuristic | AI service, crypto analysis, model-backed explanations/chat, AI patch advisor |
-| v0.8.0 | Manifest components, DEX header counts, log categories + remediation suggestions | AI class/method mapper, actual AI provider, verified runtime crash fix loop |
-| v0.9.0 | CLI scan/diff, offline multi-APK HTML dashboard | Live server/dashboard, update automation, library/team collaboration |
-| v1.0.0 | Original backup automatically before rebuild, SHA-256 verified restore copy | Install/launch smoke test, debugger, OCR/media workflows, sync |
-| v1.1.0 | Packer filename indicators and native library inventory | Dynamic unpack/instrumentation, XREF/CFG |
-| v2.0.0 | Static evidence foundation only | Runtime/heap/symbolic engines; no anti-reverse bypass |
-| v2.1.0 | Imported-log first-minute timeline and count comparison | Live behavioral sandbox/fuzzing and other runtime engines |
-| v2.2.0 | Visual six-layer Protection Map, evidence, score and validation advice | Full static analysis, runtime/backend verification; no chained or per-layer protection bypass |
+| v0.2.0 | AXML metadata, SDK/ABI, permission/library, diff ZIP; desktop apktool/jadx decode/rebuild/align/sign/verify (external tools required) | AXML GUI editor/re-encode, on-device smali engine, installed-app export, split/AAB, clone/slim |
+| v0.3.0 | Native inventory/ELF header, configuration risk, logs, HTML/JSON/PDF; authenticated VPS audit queue; desktop own-keystore signing and declarative plain resource variants | Full resource editor, v4 signing sidecar, runtime instrumentation, batch mutation, server deployment and AI porting |
+| v0.4.0 | SHA-256 comparison, actual certificate verification via apksigner; local full decode/rebuild toolchain, resource theme profile variants | Ghidra, sandbox, official publisher certificate verification, theme/translation injection, AI automation |
+| v0.5.0 | Framework markers, DEX header and class/method-ID inventory, reusable resource profiles | Framework-specific decompile, Gradle reconstruction, profile automation, project sharing |
+| v0.6.0 | Text decode chain, Base32/HTML/quoted-printable/gzip/JWT, protobuf wire structure, JS listing, redacted credential indicator counts | Full decoded JS/asset viewer, schema-based protobuf, execution of decrypt routines, security code flow |
+| v0.7.0 | Static framework/SDK, config scoring, crypto public API reference categories, configurable opt-in aggregate AI explanation | Full AI assistant, crypto flow and actual runtime validation, per-code chat and patch advisor |
+| v0.8.0 | Manifest components, DEX class/method ID references, logs and optional aggregate explanation | True call graph, AI source analysis, verified crash fix loop and autonomous agent |
+| v0.9.0 | CLI, HTML dashboard, local hash backup library, VPS job API | Public/multi-tenant dashboard, update automation, team collaboration |
+| v1.0.0 | Automatic original backup and SHA-256 restore copy | Install/launch smoke test, debugger, OCR/media workflows, sync |
+| v1.1.0 | Packer filename indicators, native ELF and DEX metadata | Dynamic instrumentation, XREF/CFG |
+| v2.0.0 | Static evidence foundation and local developer toolchain | Runtime/heap/symbolic engines; no anti-reverse bypass |
+| v2.1.0 | Imported-log first-minute timeline and comparison, static credential count indicators | Live behavior sandbox/fuzzing and other runtime engines; no key dump |
+| v2.2.0 | Visual six-layer map, static evidence, extra reference tables and validation advice | Runtime/backend verification; no chained/per-layer security-control bypass |
+
 
 ## Safety and correctness
 
 - Only operate on APKs the user owns or is authorized to audit.
 - Reads selected APKs without extraction during audit; no execution, hooks,
-  key dumping, automated bypass, network replay or external upload.
+  key dumping, automated bypass or network replay. VPS upload is explicitly
+  opt-in over HTTPS to an operator-configured private worker.
 - Manifest support is metadata extraction from compiled AXML, not a text
   serializer or editor. Resource references are not resolved. Malformed or
   unsupported parts are reported rather than fabricated.
@@ -45,20 +47,22 @@ build Android/iOS sebelum merge/rilis.
   log, not necessarily first app launch. No AI or monitoring is invoked.
 - Restore creates a separate hash-verified copy, never overwrites the source.
 - Native ZIP extraction uses an empty unique workspace, canonical path
-  checks and 1 GiB expanded limit. Output is still unsigned.
-- AI/API integration, signing, and VPS execution stay visibly unavailable.
+  checks and 1 GiB expanded limit. Native on-device output is still unsigned;
+  desktop companion signs with the supplied keystore.
+- Desktop signing is external-tool based (v1/v2/v3; verify required), no v4.
+  Worker is implemented but not deployed. An optional model endpoint receives
+  allowlisted counts only, after explicit consent. No model or key bundled.
 
 ## Next milestones and acceptance gates
 
 1. Verify preview with synthetic fixtures in CI, real self-owned sample APKs
    across supported Android/iOS versions, malformed ZIPs, large APKs.
-2. Build a reproducible authorized-input decompile/rebuild/sign pipeline with
-   user-supplied keys stored securely, apk signing verification, backups,
-   an isolated worker and explicit output validation.
+2. Verify the new desktop pipeline with real installed tools and a test
+   keystore, then implement the remaining authorized edit/port workflows.
 3. Implement safe editing, project persistence, deeper parser and report
    workflows; use a test fixture and document dependencies for every feature.
-4. Integrate optional authenticated VPS worker and opt-in AI explanations
-   with redaction, consent, quotas, and non-execution defaults.
+4. Deploy the optional authenticated VPS on an operator-approved HTTPS host,
+   validate opt-in AI provider and service quotas with controlled test data.
 5. Validate dynamic behavior using developer-owned debug builds and approved
    test instrumentation; keep protection controls intact. Treat server-side
    validation as a backend test requirement, not a client-side override.

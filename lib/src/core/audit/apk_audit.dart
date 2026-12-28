@@ -7,6 +7,7 @@ import 'dart:typed_data';
 import 'package:crypto/crypto.dart';
 import 'apk_archive.dart';
 import 'manifest_reader.dart';
+import 'extended_audit.dart';
 
 /// A score describes the strength of a static indicator, not exploitability.
 class ProtectionLayer {
@@ -31,6 +32,7 @@ class AuditReport {
     required this.frameworks, required this.abis, required this.nativeLibs,
     required this.jsFiles, required this.dex, required this.layers,
     required this.warnings, required this.manifest, required this.risks,
+    this.extended = const ExtendedAudit(),
   });
   final String sha256, fileName;
   final List<AuditEntry> entries;
@@ -38,6 +40,7 @@ class AuditReport {
   final Map<String, Map<String, int>> dex;
   final List<ProtectionLayer> layers;
   final ManifestFacts? manifest;
+  final ExtendedAudit extended;
 
   /// Explicit manifest configuration risk indicators (heuristic, not malware).
   int get riskScore => (risks.length * 25).clamp(0, 100).toInt();
@@ -76,6 +79,7 @@ class AuditReport {
     'frameworks': frameworks, 'abis': abis, 'nativeLibraries': nativeLibs,
     'javascriptFiles': jsFiles, 'dexHeaders': dex, 'manifest': manifest?.toJson(),
     'riskScore': riskScore, 'riskIndicators': risks, 'warnings': warnings,
+    'extended': extended.toJson(),
     'protectionLayers': layers.map((e) => e.toJson()).toList(),
     'limitations': 'Static indicators only; no bypass, signature validation, or runtime verification.',
   };
@@ -186,6 +190,7 @@ class ApkAudit {
         titles[i], evidence[i].isEmpty ? 0 : (i == 1 || i == 4 ? 25 : 60),
         evidence[i].toList(), advice[i],
       ));
+      final extended = ExtendedAuditReader.read(zip);
       final finalStat = await file.stat();
       if (initial.size != finalStat.size || initial.modified != finalStat.modified) {
         throw StateError('APK changed during analysis');
@@ -193,7 +198,7 @@ class ApkAudit {
       return AuditReport(sha256: hash, fileName: file.uri.pathSegments.last,
         entries: zip.entries, frameworks: frameworks, abis: abis,
         nativeLibs: libs, jsFiles: scripts, dex: dex, layers: layers,
-        warnings: warnings, manifest: manifest, risks: risks);
+        warnings: warnings, manifest: manifest, risks: risks, extended: extended);
     } finally {
       zip.close();
     }
