@@ -11,6 +11,7 @@ import 'package:revapk/src/features/audit/vps_screen.dart';
 import 'package:revapk/src/features/audit/library_screen.dart';
 import 'package:revapk/src/features/audit/batch_screen.dart';
 import 'package:revapk/src/features/audit/installed_screen.dart';
+import 'package:revapk/src/features/audit/source_edit_screen.dart';
 
 /// Tab Proyek: pick an APK, show its info and its file structure.
 class ProjectsTab extends StatelessWidget {
@@ -72,6 +73,12 @@ class ProjectsTab extends StatelessWidget {
           )),
           icon: const Icon(Icons.playlist_add_check),
           label: const Text('Audit batch APK'),
+        ),
+        OutlinedButton.icon(
+          onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(
+            builder: (_) => const SourceEditScreen(),
+          )), icon: const Icon(Icons.edit_note),
+          label: const Text('Editor source Smali / XML'),
         ),
         if (ApkEngine.hasNativeEngine)
           OutlinedButton.icon(

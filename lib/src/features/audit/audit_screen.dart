@@ -4,6 +4,7 @@ library;
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'review_screen.dart';
 import '../../core/audit/apk_audit.dart';
 import '../../core/audit/project_files.dart';
 import 'audit_sections.dart';
@@ -83,6 +84,9 @@ class _AuditScreenState extends State<AuditScreen> {
             OutlinedButton.icon(icon: const Icon(Icons.folder_open),
               label: const Text('Jelajah isi APK'), onPressed: () => Navigator.of(context).push(
                 MaterialPageRoute<void>(builder: (_) => InventoryScreen(entries: report.entries, path: widget.path)))),
+            OutlinedButton.icon(icon: const Icon(Icons.groups_outlined),
+              label: const Text('Review tim privat'), onPressed: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(builder: (_) => ReviewScreen(hash: report.sha256)))),
             OutlinedButton.icon(icon: const Icon(Icons.compare_arrows),
               label: const Text('Diff APK'), onPressed: _busy ? null : () => _run(_compare)),
             OutlinedButton.icon(icon: const Icon(Icons.backup_outlined),

@@ -1,0 +1,34 @@
+[Unit]
+Description=RevAPK private audit and review worker
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=revapk
+Group=revapk
+WorkingDirectory=/opt/revapk
+EnvironmentFile=/etc/revapk/worker.env
+Environment=HOME=/var/lib/revapk
+StateDirectory=revapk
+StateDirectoryMode=0700
+ExecStart=/usr/bin/node /opt/revapk/server/index.mjs
+Restart=on-failure
+RestartSec=5
+TimeoutStopSec=210
+UMask=0077
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictSUIDSGID=yes
+TasksMax=64
+MemoryMax=2G
+LimitNOFILE=1024
+
+[Install]
+WantedBy=multi-user.target

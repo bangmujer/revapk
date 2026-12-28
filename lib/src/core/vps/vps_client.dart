@@ -79,8 +79,17 @@ class VpsClient {
   Future<Map<String, dynamic>> remove(String id) =>
       _request('DELETE', 'jobs/${_validateId(id)}');
 
+  String _reviewPath(String hash) {
+    if(!RegExp(r'^[a-f0-9]{64}$').hasMatch(hash))throw const FormatException('Hash APK tidak valid.');
+    return 'reviews/$hash';
+  }
+
+  Future<Map<String,dynamic>> reviewNotes(String hash)=>_request('GET',_reviewPath(hash));
+  Future<Map<String,dynamic>> addReviewNote(String hash,String author,String text)=>
+    _request('POST',_reviewPath(hash),jsonBody:{'author':author,'text':text});
+
   Future<Map<String, dynamic>> _request(String method, String path,
-      {File? file, int length = 0}) async {
+      {File? file, int length = 0, Map<String,String>? jsonBody}) async {
     final request = await _http.openUrl(method, _endpoint(path)).timeout(_timeout);
     request.followRedirects = false;
     request.headers.set(HttpHeaders.authorizationHeader, 'Bearer $_token');
@@ -90,6 +99,11 @@ class VpsClient {
           'application/vnd.android.package-archive');
       request.contentLength = length;
       await request.addStream(file.openRead()).timeout(_timeout);
+    } else if(jsonBody!=null) {
+      final data=utf8.encode(jsonEncode(jsonBody));
+      request.headers.set(HttpHeaders.contentTypeHeader,'application/json');
+      request.contentLength=data.length;
+      request.add(data);
     } else if (method == 'POST') {
       request.contentLength = 0;
     }

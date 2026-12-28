@@ -1,0 +1,12 @@
+# Replace with a real hostname under your control; configure DNS/TLS first.
+revapk.example.invalid {
+    request_body {
+        max_size 67108864
+    }
+    reverse_proxy 127.0.0.1:8787 {
+        transport http {
+            dial_timeout 10s
+            response_header_timeout 130s
+        }
+    }
+}

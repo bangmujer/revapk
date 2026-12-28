@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { AuditQueue } from './queue.mjs';
 import { createAuditServer } from './app.mjs';
 import { modelExplainer } from './explain.mjs';
+import { ReviewStore } from './reviews.mjs';
 import { executable, invoke } from '../companion/process.mjs';
 
 const repo=resolve(dirname(fileURLToPath(import.meta.url)),'..');
@@ -22,7 +23,8 @@ const audit=async path=>{
 const queue=new AuditQueue({root,audit,maxBytes});
 const explain=modelExplainer({endpoint:process.env.REVAPK_AI_ENDPOINT,
   model:process.env.REVAPK_AI_MODEL,key:process.env.REVAPK_AI_KEY});
-const server=createAuditServer({queue,token:process.env.REVAPK_TOKEN,explain});
+const reviews=process.env.REVAPK_REVIEW_DIR?new ReviewStore(resolve(process.env.REVAPK_REVIEW_DIR)):null;
+const server=createAuditServer({queue,token:process.env.REVAPK_TOKEN,explain,reviews,reviewToken:process.env.REVAPK_REVIEW_TOKEN});
 const port=Number(process.env.REVAPK_PORT??8787);
 if(!Number.isInteger(port)||port<1024||port>65535) throw new Error('Invalid port');
 server.listen(port,'127.0.0.1',()=>console.log(`RevAPK worker listening on loopback:${port}`));

@@ -34,6 +34,53 @@ async function checkTree(root) {
   }
 }
 
+// Verify the APK and, when requested, require explicit v4 verification.
+async function verifySigned(run, signer, apk, v4, cwd) {
+  const args = ['verify','--verbose','--print-certs'];
+  if (v4) {
+    const info = await lstat(apk+'.idsig');
+    if (!info.isFile() || info.size < 1) throw new Error('Missing v4 sidecar');
+    args.push('--v4-signature-file',apk+'.idsig');
+  }
+  const result = await run(signer,[...args,apk],{cwd});
+  if (v4 && !/^Verified using v4 scheme \(APK Signature Scheme v4\): true\s*$/m.test(result.stdout))
+    throw new Error('APK v4 signature was not verified');
+  return result;
+}
+
+async function publishSigned(signed, output, v4) {
+  await requireNew(output);
+  if (v4) await requireNew(output+'.idsig');
+  let apkCopied = false, sidecarCopied = false;
+  try {
+    await copyFile(signed,output,constants.COPYFILE_EXCL);
+    apkCopied = true;
+    if (v4) {
+      await copyFile(signed+'.idsig',output+'.idsig',constants.COPYFILE_EXCL);
+      sidecarCopied = true;
+    }
+    return { output, sha256:await hash(output), signatureVerified:true,
+      v4Verified:v4, ...(v4 ? {idsig:output+'.idsig',idsigSha256:await hash(output+'.idsig')} : {}),
+      runtimeTested:false };
+  } catch (error) {
+    if (sidecarCopied) await rm(output+'.idsig',{force:true});
+    if (apkCopied) await rm(output,{force:true});
+    throw error;
+  }
+}
+
+async function signCopy(run, signer, input, signed, key, alias, env, v4, work) {
+  if (!alias || alias.length > 256 || !env.REVAPK_KS_PASS)
+    throw new Error('Own keystore alias and password environment required');
+  await run(signer,['sign','--ks',key,'--ks-key-alias',alias,
+    '--ks-pass','env:REVAPK_KS_PASS','--key-pass','env:REVAPK_KEY_PASS',
+    '--v1-signing-enabled','true','--v2-signing-enabled','true',
+    '--v3-signing-enabled','true','--v4-signing-enabled',String(v4),'--out',signed,input],
+    {cwd:work,env:{...env,REVAPK_KEY_PASS:env.REVAPK_KEY_PASS ?? env.REVAPK_KS_PASS}});
+  await validateApk(signed);
+  await verifySigned(run,signer,signed,v4,work);
+}
+
 export class Toolchain {
   constructor({ apktool, jadx, zipalign, apksigner, run = invoke } = {}) {
     Object.assign(this, { apktool, jadx, zipalign, apksigner, run });
@@ -80,11 +127,12 @@ export class Toolchain {
     } catch (error) { await rm(temp, { recursive:true, force:true }); throw error; }
   }
 
-  async rebuild(project, destination, { keystore, alias, env = process.env } = {}) {
+  async rebuild(project, destination, { keystore, alias, v4 = false, env = process.env } = {}) {
     const root = await realpath(project), output = resolve(destination);
     if (output === root || !output.toLowerCase().endsWith('.apk') || !relative(root,output).startsWith('..'+sep))
       throw new Error('Output must be a new APK outside the project');
     await requireNew(output);
+    if (v4) await requireNew(output+'.idsig');
     await checkTree(root);
     const metadata = JSON.parse(await readFile(join(root,'project.json'),'utf8'));
     const backup = join(root,'original.apk');
@@ -106,23 +154,39 @@ export class Toolchain {
       await this.run(apktool,['b',sources,'-o',unsigned],{cwd:work});
       await validateApk(unsigned);
       await this.run(zipalign,['-f','4',unsigned,aligned],{cwd:work});
-      await this.run(signer,['sign','--ks',key,'--ks-key-alias',alias,
-        '--ks-pass','env:REVAPK_KS_PASS','--key-pass','env:REVAPK_KEY_PASS',
-        '--v1-signing-enabled','true','--v2-signing-enabled','true',
-        '--v3-signing-enabled','true','--v4-signing-enabled','false','--out',signed,aligned],
-        {cwd:work, env:{...env, REVAPK_KEY_PASS:env.REVAPK_KEY_PASS ?? env.REVAPK_KS_PASS}});
-      await validateApk(signed);
-      await this.run(signer,['verify','--verbose',signed],{cwd:work});
-      await copyFile(signed,output,constants.COPYFILE_EXCL);
-      return { output, sha256:await hash(output), signatureVerified:true, runtimeTested:false };
+      await signCopy(this.run,signer,aligned,signed,key,alias,env,v4,work);
+      return await publishSigned(signed,output,v4);
     } finally { await rm(work,{recursive:true,force:true}); }
   }
 
-  async verify(input) {
+  // Sign an authorized, already aligned APK into a separate file.
+  async sign(input, destination, {keystore, alias, v4 = false, env = process.env} = {}) {
+    const source = await realpath(input), output = resolve(destination);
+    if (!output.toLowerCase().endsWith('.apk')) throw new Error('Output must end in .apk');
+    await requireNew(output);
+    if (v4) await requireNew(output+'.idsig');
+    await validateApk(source);
+    const signer = await executable(this.apksigner,'REVAPK_APKSIGNER');
+    const key = await realpath(keystore);
+    const work = await mkdtemp(join(dirname(output),'.revapk-sign-'));
+    try {
+      const original = join(work,'input.apk'), signed = join(work,'signed.apk');
+      const digest = await hash(source);
+      await copyFile(source,original,constants.COPYFILE_EXCL);
+      if (await hash(original) !== digest) throw new Error('Input changed during copy');
+      await validateApk(original);
+      await signCopy(this.run,signer,original,signed,key,alias,env,v4,work);
+      return await publishSigned(signed,output,v4);
+    } finally { await rm(work,{recursive:true,force:true}); }
+  }
+
+  async verify(input, {v4 = false} = {}) {
     const path = await realpath(input);
     await validateApk(path);
     const signer = await executable(this.apksigner,'REVAPK_APKSIGNER');
-    const result = await this.run(signer,['verify','--verbose','--print-certs',path]);
-    return { sha256:await hash(path), signatureVerified:true, verifier:result.stdout };
+    const result = await verifySigned(this.run,signer,path,v4);
+    return { sha256:await hash(path), signatureVerified:true,
+      v4Verified:v4, ...(v4 ? {idsigSha256:await hash(path+'.idsig')} : {}),
+      verifier:result.stdout };
   }
 }

@@ -46,7 +46,13 @@ test('decode, rebuild, sign, verify stages with mock tools, no overwrite or key 
       else if(args[0]==='sign') {
         assert.equal(opts.env.REVAPK_KS_PASS,'fictional');
         assert.ok(!args.includes('fictional'));
-        await copyFile(args.at(-1),args[args.indexOf('--out')+1]);
+        const target=args[args.indexOf('--out')+1];
+        await copyFile(args.at(-1),target);
+        if(args[args.indexOf('--v4-signing-enabled')+1]==='true')
+          await writeFile(target+'.idsig','synthetic-v4');
+      } else if(args[0]==='verify' && args.includes('--v4-signature-file')) {
+        assert.equal(await readFile(args[args.indexOf('--v4-signature-file')+1],'utf8'),'synthetic-v4');
+        return {stdout:'Verified using v4 scheme (APK Signature Scheme v4): true',stderr:''};
       }
       return {stdout:'mock certificate verification',stderr:''};
     };
@@ -60,6 +66,17 @@ test('decode, rebuild, sign, verify stages with mock tools, no overwrite or key 
     assert.deepEqual(calls.map(args=>args[0]),['d','-d','b','-f','sign','verify']);
     await assert.rejects(t.rebuild(project,out,{keystore,alias:'test'}),/already exists/);
     assert.equal((await t.verify(out)).signatureVerified,true);
+    const v4out=join(root,'v4.apk');
+    const v4=await t.rebuild(project,v4out,{keystore,alias:'test',v4:true,env:{REVAPK_KS_PASS:'fictional'}});
+    assert.equal(v4.v4Verified,true);
+    assert.equal((await t.verify(v4out,{v4:true})).v4Verified,true);
+    const signout=join(root,'signed.apk');
+    assert.equal((await t.sign(apk,signout,{keystore,alias:'test',v4:true,env:{REVAPK_KS_PASS:'fictional'}})).v4Verified,true);
+    const collision=join(root,'collision.apk');
+    await writeFile(collision+'.idsig','do not overwrite');
+    await assert.rejects(t.sign(apk,collision,{keystore,alias:'test',v4:true,env:{REVAPK_KS_PASS:'fictional'}}),/already exists/);
+    await rm(v4out+'.idsig');
+    await assert.rejects(t.verify(v4out,{v4:true}),/ENOENT/);
   }finally{await rm(root,{recursive:true,force:true});}
 });
 

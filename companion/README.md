@@ -37,8 +37,7 @@ node companion/revapk.mjs verify rebuilt.apk
 
 Rebuild copies the decoded project to a temporary workspace, builds, aligns,
 signs v1/v2/v3 and verifies before writing to a new destination. It never
-installs or executes APKs. APK Signature Scheme v4 sidecar generation is not
-implemented. Valid signature does not guarantee runtime behavior or establish
+installs or executes APKs. Use optional `--v4` for APK Signature Scheme v4 sidecar generation and explicit verification. Valid signature does not guarantee runtime behavior or establish
 the identity of a third-party publisher.
 
 `node --test companion/test/*.test.mjs` exercises command orchestration using
@@ -174,3 +173,40 @@ ELF32/64 parsing is bounded. The optional Ghidra report requires a locally
 installed trusted Ghidra and analyzes a selected ELF without executing it.
 The Ghidra adapter is mock-tested, not verified against an actual installation.
 Use an isolated non-root environment for third-party analysis tools.
+
+
+### Optional v4 signing
+
+Use the modern trusted Android SDK apksigner from the operator's local
+build-tools. Append `--v4` to the rebuild command; or sign an already aligned
+owned APK into a separate output. Same local keystore/password environment
+as above. The APK and .idsig are verified before publishing either file.
+
+```sh
+node companion/revapk.mjs sign aligned-owned.apk signed.apk my-release.jks my-alias --v4
+node companion/revapk.mjs verify signed.apk --v4
+```
+
+See [Android apksigner documentation](https://developer.android.com/tools/apksigner).
+This does not make the APK an existing publisher's signed release.
+
+### Selected media and OCR
+
+```sh
+python3 companion/media.py export owned.apk assets/example.png selected.png
+export REVAPK_TESSERACT=/usr/bin/tesseract
+python3 companion/media.py ocr selected.png ocr-result.txt --language eng
+```
+
+Export is explicit, one bounded media file at a time, and never overwrites.
+OCR accepts a bounded PNG and installed Tesseract language data; text may
+contain private information, so keep output local. No mobile OCR engine
+is bundled. On the app, Proyek → editor source imports decoded Smali or
+XML from the file picker and writes new variants.
+
+### Observe a disposable emulator
+
+Append `--observe 60` to the existing smoke command. The report includes
+process-presence samples, whether JDWP transport was observed, and severity
+counts from a bounded selection of PID-filtered log records. Raw logs are
+not returned. This is mock-tested and not an interactive debugger.

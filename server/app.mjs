@@ -2,6 +2,7 @@
 import { createServer } from 'node:http';
 import { timingSafeEqual } from 'node:crypto';
 import { topicNames } from './explain.mjs';
+import { reviewBody } from './reviews.mjs';
 
 const tokenPattern=/^[A-Za-z0-9._~-]{32,256}$/;
 function authorized(header,token) {
@@ -17,18 +18,31 @@ function reply(res,status,body) {
   res.end(data);
 }
 
-export function createAuditServer({queue,token,explain=null}) {
+export function createAuditServer({queue,token,explain=null,reviews=null,reviewToken=null}) {
   if(!tokenPattern.test(token??'')) throw new Error('Configure a 32–256 character random bearer token');
+  if(reviews && (!tokenPattern.test(reviewToken??'')||reviewToken===token))
+    throw new Error('Configure a separate review-only token');
   const explaining=new Set();
   const explanations=new Map();
   const server=createServer({requestTimeout:120000,headersTimeout:10000,maxHeaderSize:8192},async(req,res)=>{
-    if(!authorized(req.headers.authorization,token)) {
-      req.resume(); reply(res,401,{error:'Unauthorized'}); return;
-    }
     try {
       const url=new URL(req.url,'http://localhost');
+      const owner=authorized(req.headers.authorization,token);
+      const review=/^\/v1\/reviews\/([a-f0-9]{64})$/.exec(url.pathname);
+      const reviewer=reviews&&authorized(req.headers.authorization,reviewToken);
+      if(!owner&&!(review&&reviewer)) {
+        req.resume(); reply(res,401,{error:'Unauthorized'}); return;
+      }
+      if(review) {
+        if(!reviews){req.resume();reply(res,503,{error:'Review store not configured'});return;}
+        const hash=review[1];
+        if(req.method==='GET'){req.resume();reply(res,200,{notes:await reviews.list(hash)});return;}
+        if(req.method==='POST'){reply(res,201,{note:await reviews.add(hash,await reviewBody(req))});return;}
+        if(req.method==='DELETE'&&owner){req.resume();reply(res,200,await reviews.removeProject(hash));return;}
+        req.resume();reply(res,405,{error:'Method not allowed'});return;
+      }
       if(req.method==='GET' && url.pathname==='/v1/health') {
-        reply(res,200,{status:'ok',audit:true,explain:!!explain,explainTopics:explain?topicNames:[],maxBytes:queue.maxBytes}); return;
+        reply(res,200,{status:'ok',audit:true,explain:!!explain,explainTopics:explain?topicNames:[],maxBytes:queue.maxBytes,reviews:!!reviews}); return;
       }
       if(req.method==='POST' && url.pathname==='/v1/jobs') {
         if(req.headers['content-type']!=='application/vnd.android.package-archive') {

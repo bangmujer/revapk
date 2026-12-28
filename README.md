@@ -46,6 +46,16 @@ See [IMPLEMENTATION_STATUS.md](IMPLEMENTATION_STATUS.md) for the actual
 coverage and dependencies across v0.2.0–v2.2.0. The main roadmap below remains
 as approved historical scope, not a release claim.
 
+### Mobile editing, signing and private review preview
+
+- Mobile manual decoded Smali/XML editor with manifest SDK form, find/replace,
+  diff preview and new local variants (not a DEX/AXML compiler).
+- Local v4 signing/idsig verification, selected media extraction and desktop
+  Tesseract OCR for owned PNG files.
+- Private HTTPS worker review notes by APK hash, separate shared team token,
+  optional process/JDWP observation on disposable test emulators.
+- Worker deployment templates under [server/deploy](server/deploy).
+
 ### Source editing and deeper analysis preview
 
 - Desktop manual decoded Smali/UI XML/PNG edits with hash-checked variants,

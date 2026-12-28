@@ -23,6 +23,8 @@ test('smoke checks verified debug APK, empty emulator, and removes only test ins
       if(args.includes('install')||args.includes('uninstall')) stdout='Success\n';
       if(args.includes('start')) stdout='Status: ok\n';
       if(args.includes('pidof')) stdout='1234\n';
+      if(args.includes('jdwp')) stdout='1234\n';
+      if(args.includes('logcat')) stdout='I/Test(1234): private-message\nE/Test(1234): crash detail\n';
       return {stdout,stderr:''};
     };
     const result=await smokeTest(path,{...opts,run:runner});
@@ -30,6 +32,12 @@ test('smoke checks verified debug APK, empty emulator, and removes only test ins
     assert.equal(result.processObserved,true);
     assert.deepEqual(calls.at(-1),['-s','emulator-5554','uninstall','com.example.fixture']);
     assert.ok(calls.every(args=>!args.includes('-r')&&!args.includes('-d')));
+    const observed=await smokeTest(path,{...opts,observeSeconds:2,sleep:async()=>{},run:runner});
+    assert.equal(observed.timeline.length,3);
+    assert.equal(observed.debugTransportObserved,true);
+    assert.equal(observed.logLevelCounts.E,1);
+    assert.ok(!JSON.stringify(observed).includes('private-message'));
+    await assert.rejects(smokeTest(path,{...opts,observeSeconds:61,run:runner}),/duration/);
     await assert.rejects(smokeTest(path,{...opts,serial:'physical-device',run:runner}),/emulator/);
     let installed=false;
     const occupied=async(cmd,args)=>{

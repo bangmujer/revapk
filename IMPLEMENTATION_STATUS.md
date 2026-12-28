@@ -1,6 +1,6 @@
 # Status implementasi roadmap RevAPK
 
-**Unreleased source editing and deeper analysis preview.** Tag/release tetap v0.1.0; tidak ada klaim
+**Unreleased mobile editing, signing and private review preview.** Tag/release tetap v0.1.0; tidak ada klaim
 v2.2.0 selesai. Milestone di README/FEATURES/CHANGELOG adalah scope historis
 yang disetujui. Hasil preview perlu lulus Flutter analyze, unit tests dan
 build Android/iOS sebelum merge/rilis.
@@ -9,20 +9,42 @@ build Android/iOS sebelum merge/rilis.
 
 | Roadmap | Sudah tersedia dalam perubahan source | Belum selesai / batas |
 | --- | --- | --- |
-| v0.2.0 | AXML metadata, SDK/ABI, permission/library, diff ZIP; desktop apktool/jadx decode/rebuild/align/sign/verify; decoded SDK editor (CLI/Tk), AAB to universal APK with bundletool; local export of visible debuggable installed apps (base and splits separately) | General manifest GUI/re-encode on mobile, on-device smali engine, general installed-app export, arbitrary split merging, clone/slim; actual external-tool integration pending |
-| v0.3.0 | Native inventory/ELF header, search/filter APK entries, sequential mobile batch static audit with JSON export; logs and HTML/JSON/PDF; authenticated VPS queue; desktop own-keystore signing, plain resource variants via CLI/Tk and batch resource variants | Manual decoded Smali/XML/PNG editor (CLI/Tk) is now available; full visual/mobile editors, v4 signing sidecar, runtime instrumentation, arbitrary batch mutation, server deployment and AI porting |
+| v0.2.0 | AXML metadata, SDK/ABI, permission/library, diff ZIP; desktop apktool/jadx decode/rebuild/align/sign/verify; decoded SDK editor (CLI/Tk), AAB to universal APK with bundletool; local export of visible debuggable installed apps (base and splits separately) | General binary manifest re-encode on mobile (decoded XML SDK editor available), on-device Smali assembly/disassembly engine, general installed-app export, arbitrary split merging, clone/slim; actual external-tool integration pending |
+| v0.3.0 | Native inventory/ELF header, search/filter APK entries, sequential mobile batch static audit with JSON export; logs and HTML/JSON/PDF; authenticated VPS queue; desktop own-keystore signing, plain resource variants via CLI/Tk and batch resource variants | Manual decoded Smali/XML editor also available on mobile, desktop v4 signing and sidecar verification available; full project/visual editors, actual runtime instrumentation, arbitrary batch mutation, deployed server and AI porting |
 | v0.4.0 | SHA-256 comparison, certificate verification via apksigner, class annotations from supplied R8 mapping; local full decode/rebuild toolchain, resource theme profile variants | ELF section/symbol/dependency analysis and optional Ghidra wrapper (real Ghidra not tested); sandbox, official publisher certificate verification, theme/translation injection, AI automation |
-| v0.5.0 | Framework markers, DEX header and class/method-ID inventory, reusable resource profiles, decoded project SHA-256 file diff | Framework-specific decompile, Gradle reconstruction, profile automation, shared online collaboration (offline integrity-checked ZIP project export/import available) |
+| v0.5.0 | Framework markers, DEX header and class/method-ID inventory, reusable resource profiles, decoded project SHA-256 file diff | Framework-specific decompile, Gradle reconstruction, profile automation, full project cloud synchronization (offline integrity-checked ZIP; private per-hash note synchronization available) |
 | v0.6.0 | Text decode chain with explicit local CSV/TXT export, Base32/HTML/quoted-printable/gzip/JWT, protobuf wire structure, JS listing, redacted credential indicator counts | Multi-layer JS analysis (bounded text and PNG preview available), schema-based protobuf, execution of decrypt routines, security code flow |
 | v0.7.0 | Static framework/SDK, config scoring, crypto public API reference categories, configurable opt-in aggregate AI explanations by five audit topics | Full AI assistant, crypto flow and actual runtime validation, per-code chat and patch advisor |
 | v0.8.0 | Manifest components, DEX class/method ID references, static direct Smali invoke sites and method declarations, class names from supplied mapping; static per-method CFG/DOT, local crash triage, logs and optional aggregate explanations | Virtual dispatch/reflection/full call graph, AI source analysis, verified crash fix loop and autonomous agent |
-| v0.9.0 | CLI, HTML dashboard, local hash backup library, VPS job API | Public/multi-tenant dashboard, update automation, team collaboration |
-| v1.0.0 | Automatic original backup and SHA-256 restore copy; opt-in desktop smoke-test orchestration on disposable emulator for a signed debug build (mock tests only) | Real emulator acceptance test, debugger, OCR/media workflows, sync |
+| v0.9.0 | CLI, HTML dashboard, local hash backup library, VPS job API | Public/multi-tenant dashboard, update automation, full project synchronization/per-user identities (private review notes implemented) |
+| v1.0.0 | Automatic original backup and SHA-256 restore copy; opt-in desktop smoke-test orchestration on disposable emulator for a signed debug build (mock tests only) | Real emulator acceptance test, interactive debugger (JDWP presence check available), on-device OCR (local desktop Tesseract works), full project sync |
 | v1.1.0 | Packer filename indicators, native ELF and DEX metadata; static direct invoke cross-references and labelled branch references | Dynamic instrumentation, interprocedural/complete XREF and runtime resolution (intraprocedural CFG available) |
 | v2.0.0 | Static evidence foundation and local developer toolchain | Runtime/heap/symbolic engines; no anti-reverse bypass |
 | v2.1.0 | Imported-log first-minute timeline and comparison, static credential count indicators | Live behavior sandbox/fuzzing and other runtime engines; no key dump |
 | v2.2.0 | Visual six-layer map, static evidence, extra reference tables, validation advice, local per-hash manual validation checklist, structured crash triage | Actual runtime/backend verification; no chained/per-layer security-control bypass |
 
+
+## Mobile editing, signing and private review acceptance status
+
+- Mobile decoded Smali/XML editor supports manual find/replace, single changed-range
+  preview, numeric existing uses-sdk fields and SHA-256-checked independent copies.
+  It does not assemble Smali, decode binary AXML, verify bytecode, or rebuild APKs.
+- Optional desktop v4 signing and verification require an actual modern
+  apksigner; mock tests cover sidecar creation, rejection and overwrite protection.
+  CI includes a disposable-key v4 check on a copy of the built RevAPK APK.
+- Selected media export on mobile and desktop, with ZIP size/CRC checks and
+  original-file preservation. Filename extension does not authenticate media.
+  Tesseract OCR of a synthetic text PNG passed locally; other languages
+  require installed language data. No OCR engine embedded in mobile.
+- Private team notes synchronize by APK SHA-256 over operator-controlled HTTPS.
+  Separate review token cannot access audit jobs. Persistent bounded store
+  supports concurrent append and owner deletion, verified by HTTP tests.
+  Author names are self-reported; no public sharing, account roles, or source sync.
+- systemd/Caddy/environment templates and HTTPS health command provided;
+  deployment on a real VPS remains pending operator configuration.
+- Optional emulator observation samples process presence, JDWP presence and
+  log severity counts, not raw log contents. Mock-tested; real emulator pending.
+  This is not an interactive debugger, behavior sandbox or security verification.
 
 ## Source editing and deeper analysis acceptance status
 
@@ -86,7 +108,7 @@ build Android/iOS sebelum merge/rilis.
 - Native ZIP extraction uses an empty unique workspace, canonical path
   checks and 1 GiB expanded limit. Native on-device output is still unsigned;
   desktop companion signs with the supplied keystore.
-- Desktop signing is external-tool based (v1/v2/v3; verify required), no v4.
+- Desktop signing is external-tool based (v1/v2/v3 plus optional v4 sidecar; explicit verification required).
   Worker is implemented but not deployed. An optional model endpoint receives
   allowlisted counts only, after explicit consent. No model or key bundled.
 

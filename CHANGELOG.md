@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased — mobile editor, signing and private team review
+
+- Mobile manual decoded Smali/XML editor, literal find/replace, numeric manifest SDK form, diff preview and independent hash-checked file copies.
+- Desktop optional v4 APK signing and explicit .idsig verification; CI disposable-key check.
+- Bounded selected media extraction and desktop Tesseract OCR, verified on a synthetic image locally.
+- Persistent private per-hash review notes with a separate scoped shared token and mobile sync screen.
+- Operator VPS systemd/Caddy/env templates and health check. Optional disposable-emulator process/JDWP/log-count observation.
+- Full on-device decompilation/rebuild, actual VPS/device acceptance and multi-user project sync are still pending.
+
 ## Unreleased — source editing and deeper analysis preview
 
 - Manual decoded Smali, UI resource XML and PNG editing with expected-hash checks, diff preview and independent variants (CLI/Tk).

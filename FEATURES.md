@@ -18,6 +18,12 @@ ELF symbol/dependency inspection, optional Ghidra adapter, bounded mobile
 JS/text/PNG preview, rule-based crash triage and five opt-in AI audit topics.
 Real Ghidra, GUI/device and deployed AI integration remain unverified.
 
+Mobile editor/signing/review preview: manual decoded Smali/XML and existing
+SDK field editing, hash-checked variant copies, optional desktop v4 signing,
+selected media exports, desktop Tesseract OCR, persistent private per-hash
+review notes and bounded test-emulator observation. Real VPS/device acceptance,
+full source synchronization and on-device binary decoding/rebuild remain pending.
+
 ## Released v0.1.0 baseline
 
 Only features verified in the v0.1.0 source are listed here.

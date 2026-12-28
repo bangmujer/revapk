@@ -50,6 +50,17 @@ jobs:
           export REVAPK_APKSIGNER=$(find "$ANDROID_HOME/build-tools" -name apksigner -type f | sort -V | tail -n 1)
           test -n "$REVAPK_APKSIGNER"
           node companion/revapk.mjs verify "$APK"
+      - name: Verify actual APK v4 signing with disposable test key
+        run: |
+          APK=build/app/outputs/flutter-apk/app-release.apk
+          export REVAPK_APKSIGNER=$(find "$ANDROID_HOME/build-tools" -name apksigner -type f | sort -V | tail -n 1)
+          WORK=$(mktemp -d)
+          trap 'rm -rf "$WORK"' EXIT
+          export REVAPK_KS_PASS=$(openssl rand -hex 16)
+          keytool -genkeypair -keystore "$WORK/test.jks" -storepass:env REVAPK_KS_PASS -keypass:env REVAPK_KS_PASS -alias revapk-ci -dname "CN=RevAPK CI" -keyalg RSA -keysize 2048 -validity 1
+          node companion/revapk.mjs sign "$APK" "$WORK/signed.apk" "$WORK/test.jks" revapk-ci --v4
+          node companion/revapk.mjs verify "$WORK/signed.apk" --v4
+          test -s "$WORK/signed.apk.idsig"
       - uses: actions/upload-artifact@v4
         with:
           name: apk

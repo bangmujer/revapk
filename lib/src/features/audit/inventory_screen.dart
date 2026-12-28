@@ -1,7 +1,11 @@
 /// Search the bounded ZIP inventory without extracting or executing files.
 library;
 
+import 'dart:io';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:path_provider/path_provider.dart';
+import '../../core/audit/media_export.dart';
 import '../../core/audit/apk_archive.dart';
 import '../../core/audit/asset_preview.dart';
 import 'asset_preview_screen.dart';
@@ -17,6 +21,25 @@ class InventoryScreen extends StatefulWidget {
 
 class _InventoryScreenState extends State<InventoryScreen> {
   String _query = '', _filter = 'Semua';
+  String? _exportStatus;
+  bool _busy=false;
+
+  Future<void> _exportMedia(AuditEntry entry) async {
+    final ok=await showDialog<bool>(context:context,builder:(ctx)=>AlertDialog(
+      title:const Text('Ekspor media lokal?'),
+      content:Text('Salin ${entry.name} ke penyimpanan RevAPK. Hanya untuk aset milik sendiri atau berizin; format tidak dijalankan atau diverifikasi sebagai media.'),
+      actions:[TextButton(onPressed:()=>Navigator.pop(ctx,false),child:const Text('Batal')),
+        FilledButton(onPressed:()=>Navigator.pop(ctx,true),child:const Text('Ekspor'))]));
+    if(ok!=true||!mounted)return;
+    setState(()=>_busy=true);
+    try{
+      final bytes=await compute(MediaExport.read,(widget.path,entry));
+      final root=await getApplicationDocumentsDirectory();
+      final output=await MediaExport.save(Directory('${root.path}/RevAPK/media'),entry,bytes);
+      if(mounted)setState(()=>_exportStatus='Media: $output');
+    }catch(e){if(mounted)setState(()=>_exportStatus='Gagal: $e');}
+    finally{if(mounted)setState(()=>_busy=false);}
+  }
 
   bool _matches(AuditEntry entry) {
     final name = entry.name.toLowerCase();
@@ -27,6 +50,7 @@ class _InventoryScreenState extends State<InventoryScreen> {
       'JavaScript' => name.endsWith('.js') || name.endsWith('.jsbundle') || name.endsWith('index.android.bundle'),
       'Resource' => name.startsWith('res/') || name == 'resources.arsc',
       'Asset' => name.startsWith('assets/'),
+      'Media' => MediaExport.supports(entry),
       _ => true,
     };
   }
@@ -47,11 +71,13 @@ class _InventoryScreenState extends State<InventoryScreen> {
             DropdownButton<String>(
               value: _filter,
               isExpanded: true,
-              items: const ['Semua', 'DEX', 'Native', 'JavaScript', 'Resource', 'Asset']
+              items: const ['Semua', 'DEX', 'Native', 'JavaScript', 'Resource', 'Asset', 'Media']
                 .map((value) => DropdownMenuItem(value: value, child: Text(value))).toList(),
               onChanged: (value) { if (value != null) setState(() => _filter = value); },
             ),
-            Text('${items.length} entri • tap teks/PNG yang didukung untuk preview'),
+            Text('${items.length} entri • tap teks/PNG untuk preview, ikon unduh untuk media'),
+            if(_busy)const LinearProgressIndicator(),
+            if(_exportStatus!=null)SelectableText(_exportStatus!),
           ],
         )),
         Expanded(child: items.isEmpty
@@ -64,7 +90,10 @@ class _InventoryScreenState extends State<InventoryScreen> {
                 leading: Icon(e.isDirectory ? Icons.folder_outlined : Icons.insert_drive_file_outlined),
                 title: SelectableText(e.name),
                 subtitle: Text('${e.size} byte • CRC ${e.crc.toRadixString(16).padLeft(8, "0")}'),
-                trailing: AssetPreview.supports(e)?const Icon(Icons.visibility_outlined):null,
+                trailing: MediaExport.supports(e)?IconButton(
+                  tooltip:'Ekspor media',icon:const Icon(Icons.download_outlined),
+                  onPressed:_busy?null:()=>_exportMedia(e)):
+                  AssetPreview.supports(e)?const Icon(Icons.visibility_outlined):null,
                 onTap: AssetPreview.supports(e)?()=>Navigator.of(context).push(
                   MaterialPageRoute<void>(builder:(_)=>AssetPreviewScreen(path:widget.path,entry:e))):null,
               );
